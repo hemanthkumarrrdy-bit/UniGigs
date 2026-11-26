@@ -453,7 +453,7 @@ export default function LandingPage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           
           {/* For Students */}
-          <div className="p-8 rounded-3xl bg-gradient-to-br from-primary-900 via-primary-800 to-indigo-950 text-white shadow-xl relative overflow-hidden">
+          <div className="p-8 rounded-3xl bg-gradient-to-br from-primary-900 via-primary-800 to-primary-950 text-white shadow-xl relative overflow-hidden">
             <div className="relative z-10 space-y-5">
               <span className="px-3 py-1 rounded-full bg-white/10 text-xs font-semibold tracking-wide uppercase">
                 For College Students

@@ -251,6 +251,63 @@ async function updateSetting(req, res) {
   }
 }
 
+// 12. CLEAR OR RESEED PLATFORM DATA
+async function clearPlatformData(req, res) {
+  try {
+    const { mode = 'clean-slate' } = req.body;
+    const store = db.getStore();
+
+    if (mode === 'reseed') {
+      const { seed } = require('../config/seed');
+      await seed();
+      return res.json({ success: true, message: 'Database reset to original clean seed data!' });
+    }
+
+    // Default clean-slate: wipe all projects, applications, contracts, submissions, messages, payments, reviews, notifications
+    store.projects = [];
+    store.project_skills = [];
+    store.applications = [];
+    store.proposals = [];
+    store.contracts = [];
+    store.milestones = [];
+    store.submissions = [];
+    store.conversations = [];
+    store.conversation_members = [];
+    store.messages = [];
+    store.payments = [];
+    store.payment_events = [];
+    store.reviews = [];
+    store.notifications = [];
+    store.portfolio_projects = [];
+
+    // Reset profile stats
+    store.freelancer_profiles.forEach(fp => {
+      fp.completed_projects_count = 0;
+      fp.total_earnings = 0;
+      fp.average_rating = 5.0;
+      fp.total_reviews_count = 0;
+    });
+
+    store.client_profiles.forEach(cp => {
+      cp.total_spent = 0;
+      cp.posted_projects_count = 0;
+      cp.hired_freelancers_count = 0;
+      cp.average_rating = 5.0;
+    });
+
+    if (mode === 'wipe-all-users') {
+      store.users = store.users.filter(u => u.role === 'admin');
+      store.freelancer_profiles = [];
+      store.client_profiles = [];
+    }
+
+    db.saveLocalStore();
+    res.json({ success: true, message: `Platform data cleared (mode: ${mode}). Ready for clean testing!` });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+}
+
 module.exports = {
   getAdminStats,
   getUsers,
@@ -262,5 +319,6 @@ module.exports = {
   resolveDispute,
   getTransactions,
   getSettings,
-  updateSetting
+  updateSetting,
+  clearPlatformData
 };

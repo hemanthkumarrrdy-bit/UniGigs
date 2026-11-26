@@ -17,5 +17,6 @@ router.patch('/disputes/:id/resolve', adminController.resolveDispute);
 router.get('/transactions', adminController.getTransactions);
 router.get('/settings', adminController.getSettings);
 router.put('/settings', adminController.updateSetting);
+router.post('/clear-data', adminController.clearPlatformData);
 
 module.exports = router;

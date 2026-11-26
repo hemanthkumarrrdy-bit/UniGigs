@@ -6,6 +6,7 @@
     "server": "cd server && npm run dev",
     "client": "cd client && npm run dev",
     "seed": "cd server && npm run seed",
+    "clear": "cd server && node src/config/clearData.js",
     "migrate": "cd server && npm run migrate",
     "build": "cd client && npm run build"
   },

@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../services/api';
+import ThreeHeroCanvas from '../components/ThreeHeroCanvas';
+import ThreeTiltCard from '../components/ThreeTiltCard';
 import {
   Search,
   ArrowRight,
@@ -97,54 +99,67 @@ export default function LandingPage() {
   return (
     <div className="space-y-20 lg:space-y-28 pb-20">
       
-      {/* 1. HERO SECTION */}
-      <section className="relative pt-12 lg:pt-20 overflow-hidden">
+      {/* 1. HERO SECTION WITH 3D WEBGL INTERACTION */}
+      <section className="relative pt-8 lg:pt-14 overflow-hidden">
         {/* Decorative background glows */}
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-gradient-to-tr from-primary-500/20 via-secondary-500/15 to-accent-500/10 blur-[100px] rounded-full -z-10 pointer-events-none" />
+        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[650px] h-[450px] bg-gradient-to-tr from-primary-700/20 via-accent-500/15 to-primary-900/10 blur-[120px] rounded-full -z-10 pointer-events-none" />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8">
-          
-          {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary-50 dark:bg-primary-950/50 border border-primary-200 dark:border-primary-800 text-primary-700 dark:text-primary-300 text-xs font-semibold shadow-sm animate-pulse">
-            <Sparkles className="w-4 h-4 text-primary-500" />
-            The Premier Student & Freelance Marketplace
-          </div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            
+            {/* Left Column: Heading, Value Prop & CTAs */}
+            <div className="lg:col-span-7 text-center lg:text-left space-y-6">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary-50 dark:bg-primary-950/50 border border-primary-200 dark:border-primary-800 text-primary-700 dark:text-primary-300 text-xs font-semibold shadow-sm animate-pulse">
+                <Sparkles className="w-4 h-4 text-primary-600" />
+                The Premier Student & Freelance Marketplace
+              </div>
 
-          {/* Heading */}
-          <div className="max-w-4xl mx-auto space-y-4">
-            <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.1]">
-              Turn Your Skills Into{' '}
-              <span className="bg-gradient-to-r from-primary-600 via-secondary-500 to-accent-500 bg-clip-text text-transparent">
-                Opportunities.
-              </span>
-            </h1>
-            <p className="text-lg sm:text-xl text-slate-600 dark:text-slate-300 max-w-2xl mx-auto leading-relaxed">
-              Connect with top clients, build verified portfolios, apply for paid freelance projects, and turn your college knowledge into real-world earnings.
-            </p>
-          </div>
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.12]">
+                Turn Your Skills Into{' '}
+                <span className="bg-gradient-to-r from-primary-700 via-primary-600 to-accent-600 bg-clip-text text-transparent">
+                  Opportunities.
+                </span>
+              </h1>
+              
+              <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-xl mx-auto lg:mx-0 leading-relaxed">
+                Connect with verified clients, showcase academic portfolios, apply for high-value freelance projects, and turn your college knowledge into real-world earnings.
+              </p>
 
-          {/* CTA Buttons */}
-          <div className="flex flex-wrap items-center justify-center gap-4">
-            <Link
-              to="/gigs"
-              className="px-6 py-3.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-semibold text-sm sm:text-base shadow-lg shadow-primary-500/25 transition-all hover:scale-105 flex items-center gap-2"
-            >
-              Explore Opportunities
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-            <Link
-              to="/freelancers"
-              className="px-6 py-3.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-white font-semibold text-sm sm:text-base shadow-sm transition-all hover:scale-105 flex items-center gap-2"
-            >
-              Hire Top Freelancers
-            </Link>
+              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
+                <Link
+                  to="/gigs"
+                  className="px-6 py-3.5 rounded-xl bg-primary-700 hover:bg-primary-800 text-white font-semibold text-sm sm:text-base shadow-lg shadow-primary-700/25 transition-all hover:scale-105 flex items-center gap-2"
+                >
+                  Explore Opportunities
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+                <Link
+                  to="/freelancers"
+                  className="px-6 py-3.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-white font-semibold text-sm sm:text-base shadow-sm transition-all hover:scale-105 flex items-center gap-2"
+                >
+                  Hire Top Freelancers
+                </Link>
+              </div>
+            </div>
+
+            {/* Right Column: 3D WebGL Interactive Core Canvas */}
+            <div className="lg:col-span-5 relative flex items-center justify-center">
+              <div className="w-full max-w-[420px] aspect-square relative rounded-3xl p-3 bg-gradient-to-b from-primary-500/10 via-transparent to-accent-500/10 border border-primary-500/20 backdrop-blur-sm shadow-2xl">
+                <ThreeHeroCanvas />
+                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-slate-900/80 backdrop-blur-md border border-white/10 text-[11px] font-medium text-[#FFF0DC] flex items-center gap-1.5 shadow-md pointer-events-none">
+                  <Sparkles className="w-3 h-3 text-accent-400" />
+                  Interactive 3D Core • Move cursor to orbit
+                </div>
+              </div>
+            </div>
+
           </div>
 
           {/* Search Box */}
-          <div className="max-w-3xl mx-auto pt-6">
+          <div className="max-w-4xl mx-auto pt-10">
             <form
               onSubmit={handleSearch}
-              className="bg-white dark:bg-slate-800 p-2 sm:p-3 rounded-2xl shadow-xl shadow-slate-200/50 dark:shadow-none border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row items-center gap-2"
+              className="bg-white dark:bg-slate-800 p-2 sm:p-3 rounded-2xl shadow-xl shadow-slate-300/40 dark:shadow-none border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row items-center gap-2"
             >
               <div className="flex-1 flex items-center gap-2 w-full px-3">
                 <Search className="w-5 h-5 text-slate-400 flex-shrink-0" />
@@ -174,7 +189,7 @@ export default function LandingPage() {
 
               <button
                 type="submit"
-                className="w-full sm:w-auto px-6 py-3 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-medium text-sm transition-colors flex items-center justify-center gap-1.5"
+                className="w-full sm:w-auto px-6 py-3 rounded-xl bg-primary-700 hover:bg-primary-800 text-white font-medium text-sm transition-colors flex items-center justify-center gap-1.5"
               >
                 Search
               </button>
@@ -182,35 +197,15 @@ export default function LandingPage() {
 
             <div className="flex flex-wrap items-center justify-center gap-2 mt-4 text-xs text-slate-500 dark:text-slate-400">
               <span className="font-semibold text-slate-700 dark:text-slate-300">Popular:</span>
-              <Link to="/gigs?search=React" className="hover:text-primary-600 underline">React</Link>
+              <Link to="/gigs?search=React" className="hover:text-primary-700 underline">React</Link>
               <span>•</span>
-              <Link to="/gigs?search=Figma" className="hover:text-primary-600 underline">Figma</Link>
+              <Link to="/gigs?search=Figma" className="hover:text-primary-700 underline">Figma</Link>
               <span>•</span>
-              <Link to="/gigs?search=Python" className="hover:text-primary-600 underline">Python AI</Link>
+              <Link to="/gigs?search=Python" className="hover:text-primary-700 underline">Python AI</Link>
               <span>•</span>
-              <Link to="/gigs?search=Tailwind" className="hover:text-primary-600 underline">Tailwind CSS</Link>
+              <Link to="/gigs?search=Tailwind" className="hover:text-primary-700 underline">Tailwind CSS</Link>
               <span>•</span>
-              <Link to="/gigs?search=Content" className="hover:text-primary-600 underline">Technical Writing</Link>
-            </div>
-          </div>
-
-          {/* Social Proof Stats Banner */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto pt-8">
-            <div className="p-4 rounded-2xl bg-white dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-800 text-center shadow-sm">
-              <p className="text-2xl sm:text-3xl font-extrabold text-primary-600 dark:text-primary-400">2,500+</p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Student Freelancers</p>
-            </div>
-            <div className="p-4 rounded-2xl bg-white dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-800 text-center shadow-sm">
-              <p className="text-2xl sm:text-3xl font-extrabold text-secondary-600 dark:text-secondary-400">1,200+</p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Projects Delivered</p>
-            </div>
-            <div className="p-4 rounded-2xl bg-white dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-800 text-center shadow-sm">
-              <p className="text-2xl sm:text-3xl font-extrabold text-accent-600 dark:text-accent-400">98%</p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Satisfied Clients</p>
-            </div>
-            <div className="p-4 rounded-2xl bg-white dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-800 text-center shadow-sm">
-              <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">$150K+</p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Earned by Students</p>
+              <Link to="/gigs?search=Content" className="hover:text-primary-700 underline">Technical Writing</Link>
             </div>
           </div>
         </div>
@@ -229,7 +224,7 @@ export default function LandingPage() {
           </div>
           <Link
             to="/gigs"
-            className="inline-flex items-center gap-1 text-sm font-semibold text-primary-600 dark:text-primary-400 hover:gap-2 transition-all"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-primary-700 dark:text-primary-400 hover:gap-2 transition-all"
           >
             View all categories
             <ArrowRight className="w-4 h-4" />
@@ -240,21 +235,22 @@ export default function LandingPage() {
           {categories.slice(0, 8).map((cat) => {
             const Icon = categoryIcons[cat.id] || Code;
             return (
-              <Link
-                key={cat.id}
-                to={`/gigs?category=${cat.slug}`}
-                className="group p-5 rounded-2xl bg-white dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-800 hover:border-primary-500/50 hover:shadow-lg hover:shadow-primary-500/10 transition-all"
-              >
-                <div className="w-12 h-12 rounded-xl bg-primary-50 dark:bg-primary-950/40 text-primary-600 dark:text-primary-400 flex items-center justify-center group-hover:scale-110 group-hover:bg-primary-600 group-hover:text-white transition-all">
-                  <Icon className="w-6 h-6" />
-                </div>
-                <h3 className="font-semibold text-slate-900 dark:text-white text-base mt-4 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
-                  {cat.name}
-                </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2 leading-relaxed">
-                  {cat.description}
-                </p>
-              </Link>
+              <ThreeTiltCard key={cat.id} className="rounded-2xl">
+                <Link
+                  to={`/gigs?category=${cat.slug}`}
+                  className="block p-5 h-full rounded-2xl bg-white dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-800 hover:border-primary-500/50 hover:shadow-lg hover:shadow-primary-700/10 transition-all"
+                >
+                  <div className="w-12 h-12 rounded-xl bg-primary-50 dark:bg-primary-950/40 text-primary-700 dark:text-primary-300 flex items-center justify-center group-hover:scale-110 group-hover:bg-primary-700 group-hover:text-white transition-all">
+                    <Icon className="w-6 h-6" />
+                  </div>
+                  <h3 className="font-semibold text-slate-900 dark:text-white text-base mt-4 group-hover:text-primary-700 dark:group-hover:text-primary-400 transition-colors">
+                    {cat.name}
+                  </h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2 leading-relaxed">
+                    {cat.description}
+                  </p>
+                </Link>
+              </ThreeTiltCard>
             );
           })}
         </div>
@@ -430,20 +426,21 @@ export default function LandingPage() {
             { step: '05', title: 'Complete Work', desc: 'Track milestones and submit work deliverables.' },
             { step: '06', title: 'Get Paid', desc: 'Receive secure payouts directly into your earnings.' }
           ].map((item, idx) => (
-            <div
-              key={idx}
-              className="p-5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-800 relative hover:shadow-md transition-all text-center flex flex-col items-center"
-            >
-              <div className="w-10 h-10 rounded-full bg-primary-600 text-white font-extrabold text-sm flex items-center justify-center mb-3 shadow-md shadow-primary-500/20">
-                {item.step}
+            <ThreeTiltCard key={idx} className="rounded-2xl">
+              <div
+                className="p-5 h-full rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-800 relative hover:shadow-lg hover:border-primary-500/40 transition-all text-center flex flex-col items-center"
+              >
+                <div className="w-10 h-10 rounded-full bg-primary-700 text-white font-extrabold text-sm flex items-center justify-center mb-3 shadow-md shadow-primary-700/20">
+                  {item.step}
+                </div>
+                <h3 className="font-bold text-slate-900 dark:text-white text-sm mb-1.5">
+                  {item.title}
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                  {item.desc}
+                </p>
               </div>
-              <h3 className="font-bold text-slate-900 dark:text-white text-sm mb-1.5">
-                {item.title}
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                {item.desc}
-              </p>
-            </div>
+            </ThreeTiltCard>
           ))}
         </div>
       </section>

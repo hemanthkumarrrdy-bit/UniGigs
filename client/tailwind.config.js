@@ -8,92 +8,80 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Deep Crimson Burgundy (User exact: #790B13)
+        // Primary Crimson Red (#A4002B)
         primary: {
-          50: '#fdf2f3',
-          100: '#fce4e6',
-          200: '#f7ccd1',
-          300: '#ee9ca6',
-          400: '#de5b6b',
-          500: '#b41220', // Vivid Crimson
-          600: '#960e1a', // Crimson Burgundy
-          700: '#790B13', // Exact Deep Crimson Burgundy #790B13
-          800: '#5f080e', // Velvet Burgundy
-          900: '#460509', // Deepest Wine
-          950: '#280205', // Midnight Burgundy Noir
+          50: '#fdf2f4',
+          100: '#fce4e8',
+          200: '#f8ccd5',
+          300: '#f199ac',
+          400: '#e45778',
+          500: '#c71343',
+          600: '#A4002B', // Brand Crimson Red
+          700: '#850022',
+          800: '#64001D', // Dark Burgundy
+          900: '#450014', // Deep Wine
+          950: '#26000b',
         },
-        // Complementary Garnet & Velvet Rosewood
+        // Secondary Soft Rose (#D5B1A0)
         secondary: {
-          50: '#faf2f3',
-          100: '#f6e2e5',
-          200: '#ecc6cc',
-          300: '#dda2ac',
-          400: '#ca7585',
-          500: '#b24c60',
-          600: '#97374b',
-          700: '#7d2a3c',
-          800: '#642230',
-          900: '#4c1924',
-          950: '#2c0c14',
+          50: '#FAF5F2',  // Pale Background
+          100: '#f4eae5',
+          200: '#E9D3C9', // Light Rose
+          300: '#dec2b4',
+          400: '#D5B1A0', // Soft Rose Brand
+          500: '#c49b88',
+          600: '#ae806c',
+          700: '#936553',
+          800: '#764e3e',
+          900: '#58372a',
+          950: '#311c14',
         },
-        // Warm Champagne Gold
+        // Soft Rose Accent
         accent: {
-          50: '#fcf8ee',
-          100: '#f8eed5',
-          200: '#f0dcaa',
-          300: '#e5c476',
-          400: '#d7ab48',
-          500: '#c5942b',
-          600: '#a7761f',
-          700: '#84571b',
-          800: '#69441c',
-          900: '#52361a',
-          950: '#2c1a0a',
+          50: '#FAF5F2',
+          100: '#f4eae5',
+          200: '#E9D3C9',
+          300: '#dec2b4',
+          400: '#D5B1A0',
+          500: '#c49b88',
+          600: '#ae806c',
+          700: '#936553',
+          800: '#764e3e',
+          900: '#450014',
+          950: '#26000b',
         },
-        // Warm Ivory Cream (User exact: #FFF0DC / #FFFODC)
-        ivory: {
-          50: '#fffdf9',
-          100: '#FFF0DC', // Exact Warm Ivory Cream #FFF0DC
-          200: '#fce6c7',
-          300: '#f7d6a9',
-          400: '#ecc082',
-          500: '#dfa85e',
-          600: '#c3893c',
-          700: '#9c6728',
-          800: '#72471b',
-          900: '#4a2c10',
-          950: '#291606',
+        // Exact Design System Named Tokens
+        crimson: '#A4002B',
+        softrose: '#D5B1A0',
+        deepwine: '#450014',
+        darkburgundy: '#64001D',
+        lightrose: '#E9D3C9',
+        pale: '#FAF5F2',
+        maintext: '#292126',
+        secondarytext: '#756A6D',
+        bordercolor: '#E8DAD5',
+        status: {
+          success: '#258451',
+          warning: '#D69A32',
+          error: '#C62828',
         },
-        cream: {
-          50: '#fffdf9',
-          100: '#FFF0DC', // Exact Warm Ivory Cream #FFF0DC
-          200: '#fcecd7',
-          300: '#f8deb8',
-          400: '#ecc793',
-          500: '#dfad6d',
-          600: '#c58d4a',
-          700: '#9d6c34',
-          800: '#754d24',
-          900: '#4c2f15',
-          950: '#271607',
-        },
-        // Neutral Slate mapped to Warm Ivory Cream #FFF0DC and Dark Espresso Burgundy
+        // Neutral Slate scale aligned to Pale Background, Border, Text, and Dark Mode
         slate: {
-          50: '#FFF0DC',  // Exact Warm Ivory Cream Canvas
-          100: '#fcecd7', // Soft warm cream card/input container
-          200: '#f4dcbe', // Warm ivory border
-          300: '#e8c9a3', // Warm ivory divider
-          400: '#b38f6e', // Muted warm taupe text
-          500: '#8b6849', // Secondary warm text
-          600: '#5f432b', // Body text
-          700: '#452e1b', // Deep warm espresso
-          800: '#2e1c0f', // Dark roast espresso
-          900: '#18080a', // Deep velvet burgundy noir
-          950: '#100405', // Midnight burgundy noir
+          50: '#FAF5F2',  // Pale Background
+          100: '#f4ece7',
+          200: '#E8DAD5', // Border
+          300: '#d5c3bd',
+          400: '#a8989c',
+          500: '#756A6D', // Secondary Text
+          600: '#5a4f53',
+          700: '#43383d',
+          800: '#30121B', // Dark Mode Card Background
+          900: '#1D0B11', // Dark Mode Canvas Background
+          950: '#120509',
         }
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['Inter', 'Manrope', 'system-ui', 'sans-serif'],
       }
     },
   },

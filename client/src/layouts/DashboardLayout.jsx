@@ -11,7 +11,7 @@ export default function DashboardLayout() {
   const { darkMode, toggleTheme } = useTheme();
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex transition-colors">
+    <div className="min-h-screen bg-[#FAF5F2] dark:bg-[#1D0B11] text-[#292126] dark:text-[#FFF5F3] flex transition-colors">
       {/* Sidebar */}
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
@@ -19,16 +19,16 @@ export default function DashboardLayout() {
       <div className="flex-1 flex flex-col min-w-0 lg:pl-64">
         
         {/* Top Header */}
-        <header className="sticky top-0 z-30 h-16 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 flex items-center justify-between px-4 sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-30 h-16 bg-white/95 dark:bg-[#30121B]/95 backdrop-blur-md border-b border-[#E8DAD5] dark:border-[#450014] flex items-center justify-between px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="lg:hidden p-2 rounded-lg text-[#756A6D] hover:bg-[#FAF5F2] dark:hover:bg-[#1D0B11]"
             >
               <Menu className="w-5 h-5" />
             </button>
             <div className="flex items-center gap-2">
-              <span className="text-sm font-semibold text-slate-900 dark:text-white capitalize">
+              <span className="text-sm font-semibold text-[#292126] dark:text-white capitalize">
                 {user?.role} Workspace
               </span>
             </div>
@@ -38,27 +38,27 @@ export default function DashboardLayout() {
             <button
               onClick={toggleTheme}
               aria-label="Toggle theme"
-              className="p-2 rounded-lg text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              className="p-2 rounded-lg text-[#756A6D] hover:text-[#292126] dark:text-[#D5B1A0] dark:hover:text-white hover:bg-[#FAF5F2] dark:hover:bg-[#1D0B11] transition-colors"
             >
-              {darkMode ? <Sun className="w-5 h-5 text-amber-400" /> : <Moon className="w-5 h-5" />}
+              {darkMode ? <Sun className="w-5 h-5 text-[#D69A32]" /> : <Moon className="w-5 h-5" />}
             </button>
 
             <Link
               to={user?.role === 'freelancer' ? '/freelancer/notifications' : '/client/notifications'}
-              className="p-2 rounded-lg text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              className="p-2 rounded-lg text-[#756A6D] hover:text-[#292126] dark:text-[#D5B1A0] dark:hover:text-white hover:bg-[#FAF5F2] dark:hover:bg-[#1D0B11] transition-colors"
             >
               <Bell className="w-5 h-5" />
             </Link>
 
-            <div className="h-6 w-px bg-slate-200 dark:border-slate-800 hidden sm:block" />
+            <div className="h-6 w-px bg-[#E8DAD5] dark:bg-[#450014] hidden sm:block" />
 
             <div className="flex items-center gap-2.5">
               <img
                 src={user?.avatar_url || 'https://api.dicebear.com/7.x/initials/svg?seed=User'}
                 alt={user?.full_name}
-                className="w-8 h-8 rounded-full object-cover ring-2 ring-primary-500"
+                className="w-8 h-8 rounded-full object-cover ring-2 ring-[#A4002B]"
               />
-              <span className="text-xs font-semibold text-slate-700 dark:text-slate-200 hidden sm:block">
+              <span className="text-xs font-semibold text-[#292126] dark:text-[#FAF5F2] hidden sm:block">
                 {user?.full_name}
               </span>
             </div>

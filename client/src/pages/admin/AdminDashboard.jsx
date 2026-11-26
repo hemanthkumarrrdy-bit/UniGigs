@@ -45,16 +45,16 @@ export default function AdminDashboard() {
   return (
     <div className="space-y-8">
       
-      {/* Header */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-slate-900 text-white border border-slate-800 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+      {/* Header Banner */}
+      <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-[#A4002B] via-[#64001D] to-[#450014] text-white shadow-xl relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-6 border border-[#D5B1A0]/20">
         <div>
-          <span className="px-3 py-1 rounded-full bg-rose-500/20 text-rose-400 text-xs font-bold uppercase tracking-wider">
+          <span className="px-3 py-1 rounded-full bg-white/10 text-[#FAF5F2] text-xs font-bold uppercase tracking-wider border border-[#D5B1A0]/30">
             Super Administrator Control Center
           </span>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-2">
             UniGigs Platform Analytics & Operations
           </h1>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-[#D5B1A0] mt-1">
             Real-time monitoring across student registrations, client contracts, and escrow transactions
           </p>
         </div>
@@ -62,13 +62,13 @@ export default function AdminDashboard() {
         <div className="flex items-center gap-3">
           <Link
             to="/admin/users"
-            className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white"
+            className="px-4 py-2 rounded-xl bg-[#D5B1A0] hover:bg-[#E9D3C9] text-[#450014] text-xs font-semibold shadow-md transition-colors"
           >
             Manage Users
           </Link>
           <Link
             to="/admin/projects"
-            className="px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-semibold"
+            className="px-4 py-2 rounded-xl bg-[#A4002B] hover:bg-[#450014] text-white text-xs font-semibold border border-white/20 shadow-md transition-colors"
           >
             Moderate Projects
           </Link>
@@ -78,62 +78,62 @@ export default function AdminDashboard() {
       {/* 4 Core Platform Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         
-        <div className="p-5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-slate-400">
+        <div className="p-5 rounded-2xl bg-white dark:bg-[#30121B] border border-[#E8DAD5] dark:border-[#450014] shadow-sm space-y-2">
+          <div className="flex items-center justify-between text-[#756A6D]">
             <span className="text-xs font-semibold">Total Platform Users</span>
-            <div className="p-2 rounded-xl bg-primary-50 dark:bg-primary-950/40 text-primary-600">
+            <div className="p-2 rounded-xl bg-[#E9D3C9]/40 text-[#A4002B]">
               <Users className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-black text-slate-900 dark:text-white">
+          <p className="text-2xl font-black text-[#A4002B]">
             {stats.totalUsers}
           </p>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[11px] text-[#756A6D] dark:text-[#D5B1A0]">
             {stats.freelancersCount} Students • {stats.clientsCount} Clients
           </p>
         </div>
 
-        <div className="p-5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-slate-400">
+        <div className="p-5 rounded-2xl bg-white dark:bg-[#30121B] border border-[#E8DAD5] dark:border-[#450014] shadow-sm space-y-2">
+          <div className="flex items-center justify-between text-[#756A6D]">
             <span className="text-xs font-semibold">Platform Revenue (5% Fee)</span>
-            <div className="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600">
+            <div className="p-2 rounded-xl bg-[#258451]/10 text-[#258451]">
               <DollarSign className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-black text-emerald-600 dark:text-emerald-400">
+          <p className="text-2xl font-black text-[#258451]">
             ${stats.platformCommissionEarned}
           </p>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[11px] text-[#756A6D] dark:text-[#D5B1A0]">
             From ${stats.totalGrossRevenue} gross volume
           </p>
         </div>
 
-        <div className="p-5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-slate-400">
+        <div className="p-5 rounded-2xl bg-white dark:bg-[#30121B] border border-[#E8DAD5] dark:border-[#450014] shadow-sm space-y-2">
+          <div className="flex items-center justify-between text-[#756A6D]">
             <span className="text-xs font-semibold">Total Projects</span>
-            <div className="p-2 rounded-xl bg-secondary-50 dark:bg-secondary-950/40 text-secondary-600">
+            <div className="p-2 rounded-xl bg-[#E9D3C9]/40 text-[#64001D]">
               <Briefcase className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-black text-slate-900 dark:text-white">
+          <p className="text-2xl font-black text-[#A4002B]">
             {stats.totalProjects}
           </p>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[11px] text-[#756A6D] dark:text-[#D5B1A0]">
             {stats.activeProjects} active • {stats.completedProjects} delivered
           </p>
         </div>
 
-        <div className="p-5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-slate-400">
+        <div className="p-5 rounded-2xl bg-white dark:bg-[#30121B] border border-[#E8DAD5] dark:border-[#450014] shadow-sm space-y-2">
+          <div className="flex items-center justify-between text-[#756A6D]">
             <span className="text-xs font-semibold">Active Escrow Contracts</span>
-            <div className="p-2 rounded-xl bg-accent-50 dark:bg-accent-950/40 text-accent-600">
+            <div className="p-2 rounded-xl bg-[#E9D3C9]/40 text-[#A4002B]">
               <ShieldCheck className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-black text-slate-900 dark:text-white">
+          <p className="text-2xl font-black text-[#A4002B]">
             {stats.activeContracts}
           </p>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[11px] text-[#756A6D] dark:text-[#D5B1A0]">
             {stats.totalApplications} total proposals submitted
           </p>
         </div>

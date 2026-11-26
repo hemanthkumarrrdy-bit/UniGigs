@@ -29,18 +29,18 @@ export default function ThreeHeroCanvas() {
     const mainGroup = new THREE.Group();
     scene.add(mainGroup);
 
-    // 1. Central 3D Jewel / Polyhedron (Theme: Deep Crimson Burgundy #790B13)
+    // 1. Central 3D Jewel / Polyhedron (Theme: Crimson Red #A4002B)
     const gemGeometry = new THREE.IcosahedronGeometry(3.6, 0);
     const gemMaterial = new THREE.MeshPhysicalMaterial({
-      color: 0x790B13, // Exact user crimson burgundy
-      emissive: 0x460509,
+      color: 0xA4002B, // Exact Crimson Red
+      emissive: 0x450014, // Exact Deep Wine
       roughness: 0.15,
       metalness: 0.85,
       clearcoat: 1.0,
       clearcoatRoughness: 0.1,
       wireframe: false,
       transparent: true,
-      opacity: 0.92,
+      opacity: 0.94,
     });
     const gemMesh = new THREE.Mesh(gemGeometry, gemMaterial);
     mainGroup.add(gemMesh);
@@ -48,18 +48,18 @@ export default function ThreeHeroCanvas() {
     // Wireframe overlay for modern tech aesthetic
     const wireframeGeometry = new THREE.IcosahedronGeometry(3.64, 0);
     const wireframeMaterial = new THREE.MeshBasicMaterial({
-      color: 0xFFF0DC, // Exact user warm ivory cream
+      color: 0xD5B1A0, // Exact Soft Rose
       wireframe: true,
       transparent: true,
-      opacity: 0.35,
+      opacity: 0.45,
     });
     const wireMesh = new THREE.Mesh(wireframeGeometry, wireframeMaterial);
     mainGroup.add(wireMesh);
 
-    // 2. Orbital Torus Ring 1 (Burgundy)
+    // 2. Orbital Torus Ring 1 (Crimson Red #A4002B)
     const ring1Geom = new THREE.TorusGeometry(5.8, 0.08, 16, 100);
     const ring1Mat = new THREE.MeshStandardMaterial({
-      color: 0x960E1A,
+      color: 0xA4002B,
       roughness: 0.2,
       metalness: 0.9,
     });
@@ -68,14 +68,14 @@ export default function ThreeHeroCanvas() {
     ring1.rotation.y = Math.PI / 6;
     mainGroup.add(ring1);
 
-    // 3. Orbital Torus Ring 2 (Warm Ivory Cream #FFF0DC)
+    // 3. Orbital Torus Ring 2 (Soft Rose #D5B1A0)
     const ring2Geom = new THREE.TorusGeometry(7.2, 0.06, 16, 100);
     const ring2Mat = new THREE.MeshStandardMaterial({
-      color: 0xFFF0DC, // Warm Ivory Cream
+      color: 0xD5B1A0, // Soft Rose
       roughness: 0.3,
-      metalness: 0.5,
+      metalness: 0.6,
       transparent: true,
-      opacity: 0.75,
+      opacity: 0.8,
     });
     const ring2 = new THREE.Mesh(ring2Geom, ring2Mat);
     ring2.rotation.x = -Math.PI / 4;
@@ -88,9 +88,9 @@ export default function ThreeHeroCanvas() {
 
     const satGeom = new THREE.OctahedronGeometry(0.35, 0);
     const satMaterials = [
-      new THREE.MeshStandardMaterial({ color: 0x790B13, metalness: 0.8, roughness: 0.2 }),
-      new THREE.MeshStandardMaterial({ color: 0xFFF0DC, metalness: 0.5, roughness: 0.3 }),
-      new THREE.MeshStandardMaterial({ color: 0xDFA85E, metalness: 0.9, roughness: 0.2 }),
+      new THREE.MeshStandardMaterial({ color: 0xA4002B, metalness: 0.8, roughness: 0.2 }),
+      new THREE.MeshStandardMaterial({ color: 0xD5B1A0, metalness: 0.6, roughness: 0.3 }),
+      new THREE.MeshStandardMaterial({ color: 0xE9D3C9, metalness: 0.7, roughness: 0.2 }),
     ];
 
     const satellites = [];
@@ -106,15 +106,15 @@ export default function ThreeHeroCanvas() {
       satellites.push({ mesh: sat, angle, radius, speed: 0.005 + (i % 4) * 0.002, yOffset });
     }
 
-    // 5. 3D Floating Starfield / Particles (Warm Ivory & Crimson)
+    // 5. 3D Floating Starfield / Particles (Crimson Red & Soft Rose)
     const particleCount = 180;
     const particleGeom = new THREE.BufferGeometry();
     const particlePositions = new Float32Array(particleCount * 3);
     const particleColors = new Float32Array(particleCount * 3);
 
-    const ivoryColor = new THREE.Color(0xFFF0DC);
-    const crimsonColor = new THREE.Color(0x790B13);
-    const goldColor = new THREE.Color(0xDFA85E);
+    const softRoseColor = new THREE.Color(0xD5B1A0);
+    const crimsonColor = new THREE.Color(0xA4002B);
+    const lightRoseColor = new THREE.Color(0xE9D3C9);
 
     for (let i = 0; i < particleCount; i++) {
       const idx = i * 3;
@@ -122,7 +122,7 @@ export default function ThreeHeroCanvas() {
       particlePositions[idx + 1] = (Math.random() - 0.5) * 25;
       particlePositions[idx + 2] = (Math.random() - 0.5) * 20;
 
-      const pickColor = i % 3 === 0 ? ivoryColor : (i % 3 === 1 ? crimsonColor : goldColor);
+      const pickColor = i % 3 === 0 ? softRoseColor : (i % 3 === 1 ? crimsonColor : lightRoseColor);
       particleColors[idx] = pickColor.r;
       particleColors[idx + 1] = pickColor.g;
       particleColors[idx + 2] = pickColor.b;

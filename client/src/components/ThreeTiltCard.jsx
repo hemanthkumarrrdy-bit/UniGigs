@@ -20,7 +20,7 @@ export default function ThreeTiltCard({ children, className = '' }) {
     setTransform(`perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateZ(8px)`);
     setGlareStyle({
       opacity: 0.15,
-      background: `radial-gradient(circle at ${(x / rect.width) * 100}% ${(y / rect.height) * 100}%, #FFF0DC, transparent 65%)`
+      background: `radial-gradient(circle at ${(x / rect.width) * 100}% ${(y / rect.height) * 100}%, #D5B1A0, transparent 65%)`
     });
   };
 

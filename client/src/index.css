@@ -4,18 +4,18 @@
 
 @layer base {
   body {
-    background-color: #FFF0DC;
-    color: #2e1c0f;
+    background-color: #FAF5F2;
+    color: #292126;
   }
   .dark body {
-    background-color: #100405;
-    color: #FFF0DC;
+    background-color: #1D0B11;
+    color: #FFF5F3;
   }
 }
 
 ::selection {
-  background-color: #790B13;
-  color: #FFF0DC;
+  background-color: #A4002B;
+  color: #FFFFFF;
 }
 
 /* Custom scrollbars */
@@ -27,28 +27,41 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background-color: #e8c9a3;
+  background-color: #E9D3C9;
   border-radius: 9999px;
   transition: background-color 0.2s;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background-color: #dfad6d;
+  background-color: #D5B1A0;
 }
 .dark ::-webkit-scrollbar-thumb {
-  background-color: #280205;
+  background-color: #450014;
 }
 .dark ::-webkit-scrollbar-thumb:hover {
-  background-color: #460509;
+  background-color: #64001D;
 }
 
 /* Glassmorphism helpers */
 .glass {
-  background: rgba(255, 240, 220, 0.88);
+  background: rgba(250, 245, 242, 0.88);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
 .dark .glass {
-  background: rgba(16, 4, 5, 0.88);
+  background: rgba(48, 18, 27, 0.88);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
+}
+
+/* Button utility classes per Design System specification */
+@layer components {
+  .btn-primary {
+    @apply bg-[#A4002B] hover:bg-[#450014] text-white font-semibold transition-all duration-200 rounded-xl px-5 py-2.5 shadow-sm inline-flex items-center justify-center gap-2;
+  }
+  .btn-secondary {
+    @apply bg-[#D5B1A0] hover:bg-[#E9D3C9] text-[#450014] font-semibold transition-all duration-200 rounded-xl px-5 py-2.5 shadow-sm inline-flex items-center justify-center gap-2;
+  }
+  .btn-outline {
+    @apply border border-[#A4002B] text-[#A4002B] hover:bg-[#FAF5F2] font-semibold transition-all duration-200 rounded-xl px-5 py-2.5 inline-flex items-center justify-center gap-2;
+  }
 }

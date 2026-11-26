@@ -67,21 +67,21 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 transition-colors">
+    <nav className="sticky top-0 z-40 bg-white/95 dark:bg-[#30121B]/95 backdrop-blur-md border-b border-[#E8DAD5] dark:border-[#450014] transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           
           {/* Logo & Brand */}
           <div className="flex items-center gap-3">
             <Link to="/" className="flex items-center gap-2.5 group">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-primary-600 via-secondary-500 to-accent-500 flex items-center justify-center shadow-md shadow-primary-500/20 group-hover:scale-105 transition-transform">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#A4002B] to-[#64001D] flex items-center justify-center shadow-md shadow-[#A4002B]/20 group-hover:scale-105 transition-transform">
                 <Briefcase className="w-5 h-5 text-white" />
               </div>
               <div className="flex flex-col">
-                <span className="text-xl font-bold tracking-tight bg-gradient-to-r from-primary-600 to-secondary-500 bg-clip-text text-transparent">
+                <span className="text-xl font-bold tracking-tight text-[#A4002B]">
                   UniGigs
                 </span>
-                <span className="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold -mt-1">
+                <span className="text-[10px] uppercase tracking-wider text-[#756A6D] dark:text-[#D5B1A0] font-semibold -mt-1">
                   Student Marketplace
                 </span>
               </div>
@@ -93,8 +93,8 @@ export default function Navbar() {
                 to="/gigs"
                 className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                   location.pathname === '/gigs'
-                    ? 'text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-950/40'
-                    : 'text-slate-600 dark:text-slate-300 hover:text-primary-600 hover:bg-slate-50 dark:hover:bg-slate-800'
+                    ? 'text-[#A4002B] bg-[#FAF5F2] dark:bg-[#1D0B11] font-semibold'
+                    : 'text-[#756A6D] dark:text-[#D5B1A0] hover:text-[#A4002B] hover:bg-[#FAF5F2] dark:hover:bg-[#1D0B11]'
                 }`}
               >
                 Explore Gigs
@@ -103,8 +103,8 @@ export default function Navbar() {
                 to="/freelancers"
                 className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                   location.pathname === '/freelancers'
-                    ? 'text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-950/40'
-                    : 'text-slate-600 dark:text-slate-300 hover:text-primary-600 hover:bg-slate-50 dark:hover:bg-slate-800'
+                    ? 'text-[#A4002B] bg-[#FAF5F2] dark:bg-[#1D0B11] font-semibold'
+                    : 'text-[#756A6D] dark:text-[#D5B1A0] hover:text-[#A4002B] hover:bg-[#FAF5F2] dark:hover:bg-[#1D0B11]'
                 }`}
               >
                 Find Freelancers
@@ -113,8 +113,8 @@ export default function Navbar() {
                 to="/how-it-works"
                 className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                   location.pathname === '/how-it-works'
-                    ? 'text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-950/40'
-                    : 'text-slate-600 dark:text-slate-300 hover:text-primary-600 hover:bg-slate-50 dark:hover:bg-slate-800'
+                    ? 'text-[#A4002B] bg-[#FAF5F2] dark:bg-[#1D0B11] font-semibold'
+                    : 'text-[#756A6D] dark:text-[#D5B1A0] hover:text-[#A4002B] hover:bg-[#FAF5F2] dark:hover:bg-[#1D0B11]'
                 }`}
               >
                 How It Works
@@ -278,19 +278,19 @@ export default function Navbar() {
               <div className="flex items-center gap-2">
                 <Link
                   to="/login"
-                  className="px-3 py-1.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-primary-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                  className="px-3 py-1.5 rounded-lg text-sm font-medium text-[#292126] dark:text-[#FAF5F2] hover:text-[#A4002B] hover:bg-[#FAF5F2] dark:hover:bg-[#1D0B11] transition-colors"
                 >
                   Log In
                 </Link>
                 <Link
                   to="/register"
-                  className="px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-primary-600 hover:bg-primary-700 text-white shadow-sm shadow-primary-500/20 transition-all hover:scale-[1.02]"
+                  className="px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-[#A4002B] hover:bg-[#450014] text-white shadow-sm shadow-[#A4002B]/20 transition-all hover:scale-[1.02]"
                 >
                   Sign Up
                 </Link>
                 <Link
                   to="/login?role=client"
-                  className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-accent-500 hover:bg-accent-600 text-white shadow-sm transition-colors"
+                  className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#A4002B] hover:bg-[#450014] text-white shadow-sm transition-colors"
                 >
                   Post a Project
                 </Link>

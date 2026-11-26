@@ -78,41 +78,41 @@ export default function Sidebar({ isOpen, onClose }) {
       {isOpen && (
         <div
           onClick={onClose}
-          className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 lg:hidden"
+          className="fixed inset-0 bg-[#450014]/60 backdrop-blur-sm z-40 lg:hidden"
         />
       )}
 
       {/* Sidebar aside */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transition-transform duration-300 ease-in-out lg:translate-x-0 ${
+        className={`fixed top-0 bottom-0 left-0 z-50 w-64 bg-white dark:bg-[#30121B] border-r border-[#E8DAD5] dark:border-[#450014] flex flex-col transition-transform duration-300 ease-in-out lg:translate-x-0 ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         {/* Brand header */}
-        <div className="h-16 px-6 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div className="h-16 px-6 border-b border-[#E8DAD5] dark:border-[#450014] flex items-center justify-between">
           <NavLink to="/" className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-primary-600 to-secondary-500 flex items-center justify-center shadow-md shadow-primary-500/20">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#A4002B] to-[#64001D] flex items-center justify-center shadow-md shadow-[#A4002B]/20">
               <Briefcase className="w-5 h-5 text-white" />
             </div>
-            <span className="text-xl font-bold bg-gradient-to-r from-primary-600 to-secondary-500 bg-clip-text text-transparent">
+            <span className="text-xl font-bold bg-gradient-to-r from-[#A4002B] to-[#64001D] bg-clip-text text-transparent">
               UniGigs
             </span>
           </NavLink>
         </div>
 
         {/* User Mini Card */}
-        <div className="px-4 py-3 mx-3 my-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-100 dark:border-slate-800 flex items-center gap-3">
+        <div className="px-4 py-3 mx-3 my-3 bg-[#FAF5F2] dark:bg-[#1D0B11] rounded-xl border border-[#E8DAD5] dark:border-[#450014] flex items-center gap-3">
           <img
             src={user?.avatar_url || 'https://api.dicebear.com/7.x/initials/svg?seed=User'}
             alt={user?.full_name}
-            className="w-10 h-10 rounded-full object-cover ring-2 ring-primary-500"
+            className="w-10 h-10 rounded-full object-cover ring-2 ring-[#A4002B]"
           />
           <div className="flex-1 min-w-0">
-            <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+            <p className="text-xs font-semibold text-[#292126] dark:text-white truncate">
               {user?.full_name}
             </p>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 capitalize truncate flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" />
+            <p className="text-[11px] text-[#756A6D] dark:text-[#D5B1A0] capitalize truncate flex items-center gap-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#258451] inline-block" />
               {user?.role} Portal
             </p>
           </div>
@@ -130,10 +130,10 @@ export default function Sidebar({ isOpen, onClose }) {
                 className={({ isActive }) =>
                   `flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-all ${
                     isActive
-                      ? 'bg-primary-600 text-white shadow-sm shadow-primary-500/30'
+                      ? 'bg-[#A4002B] text-white shadow-sm shadow-[#A4002B]/30'
                       : link.highlight
-                      ? 'bg-accent-50 dark:bg-accent-950/30 text-accent-600 dark:text-accent-400 font-semibold hover:bg-accent-100 dark:hover:bg-accent-900/40'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
+                      ? 'bg-[#D5B1A0] text-[#450014] font-semibold hover:bg-[#E9D3C9]'
+                      : 'text-[#756A6D] dark:text-[#D5B1A0] hover:text-[#A4002B] dark:hover:text-white hover:bg-[#FAF5F2] dark:hover:bg-[#1D0B11]'
                   }`
                 }
               >
@@ -145,10 +145,10 @@ export default function Sidebar({ isOpen, onClose }) {
         </div>
 
         {/* Footer actions */}
-        <div className="p-3 border-t border-slate-200 dark:border-slate-800">
+        <div className="p-3 border-t border-[#E8DAD5] dark:border-[#450014]">
           <button
             onClick={handleLogout}
-            className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/20 rounded-xl transition-colors"
+            className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-[#C62828] hover:bg-[#FAF5F2] dark:hover:bg-[#1D0B11] rounded-xl transition-colors"
           >
             <LogOut className="w-4 h-4" />
             <span>Sign Out</span>

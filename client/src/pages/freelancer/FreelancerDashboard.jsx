@@ -77,15 +77,15 @@ export default function FreelancerDashboard() {
     <div className="space-y-8">
       
       {/* Welcome Banner */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-primary-600 via-secondary-600 to-indigo-700 text-white shadow-xl relative overflow-hidden">
+      <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-[#A4002B] via-[#64001D] to-[#450014] text-white shadow-xl relative overflow-hidden border border-[#D5B1A0]/20">
         <div className="relative z-10 max-w-2xl space-y-2">
-          <span className="px-3 py-1 rounded-full bg-white/20 text-xs font-semibold uppercase tracking-wider">
+          <span className="px-3 py-1 rounded-full bg-white/20 text-xs font-semibold uppercase tracking-wider text-[#FAF5F2]">
             Student Freelancer Portal
           </span>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
             Welcome back, {user?.full_name}! 👋
           </h1>
-          <p className="text-primary-100 text-xs sm:text-sm leading-relaxed">
+          <p className="text-[#D5B1A0] text-xs sm:text-sm leading-relaxed">
             You have <strong className="text-white">{stats.activeContractsCount} active projects</strong> and{' '}
             <strong className="text-white">{stats.pendingApplicationsCount} proposals</strong> under review.
           </p>
@@ -94,26 +94,26 @@ export default function FreelancerDashboard() {
 
       {/* Profile Completion Alert / Meter */}
       {profileEvaluation && profileEvaluation.completionPercentage < 100 && (
-        <div className="p-4 sm:p-5 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="p-4 sm:p-5 rounded-2xl bg-[#FAF5F2] dark:bg-[#1D0B11] border border-[#E8DAD5] dark:border-[#450014] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="font-bold text-xs text-amber-900 dark:text-amber-200">
+              <span className="font-bold text-xs text-[#A4002B] dark:text-[#D5B1A0]">
                 Profile Completion: {profileEvaluation.completionPercentage}%
               </span>
-              <div className="w-24 sm:w-36 h-2 bg-amber-200 dark:bg-amber-800 rounded-full overflow-hidden">
+              <div className="w-24 sm:w-36 h-2 bg-[#E9D3C9] dark:bg-[#450014] rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-amber-500 rounded-full transition-all"
+                  className="h-full bg-[#A4002B] rounded-full transition-all"
                   style={{ width: `${profileEvaluation.completionPercentage}%` }}
                 />
               </div>
             </div>
-            <p className="text-xs text-amber-800 dark:text-amber-300">
+            <p className="text-xs text-[#756A6D] dark:text-[#D5B1A0]">
               {profileEvaluation.recommendations[0] || 'Complete your student profile to unlock high-budget gigs!'}
             </p>
           </div>
           <Link
             to="/freelancer/profile"
-            className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold whitespace-nowrap shadow-sm"
+            className="px-4 py-2 rounded-xl bg-[#A4002B] hover:bg-[#450014] text-white text-xs font-semibold whitespace-nowrap shadow-sm"
           >
             Improve Profile
           </Link>
@@ -123,63 +123,63 @@ export default function FreelancerDashboard() {
       {/* 4 Stats Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         
-        <div className="p-5 rounded-2xl bg-white dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-slate-400">
+        <div className="p-5 rounded-2xl bg-white dark:bg-[#30121B] border border-[#E8DAD5] dark:border-[#450014] shadow-sm space-y-2">
+          <div className="flex items-center justify-between text-[#756A6D]">
             <span className="text-xs font-semibold">Total Earnings</span>
-            <div className="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600">
+            <div className="p-2 rounded-xl bg-[#E9D3C9]/40 text-[#A4002B]">
               <DollarSign className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-black text-slate-900 dark:text-white">
+          <p className="text-2xl font-black text-[#A4002B]">
             ${stats.totalEarnings}
           </p>
-          <p className="text-[11px] text-emerald-600 font-medium flex items-center gap-1">
+          <p className="text-[11px] text-[#258451] font-medium flex items-center gap-1">
             <TrendingUp className="w-3.5 h-3.5" />
             95% student payout rate
           </p>
         </div>
 
-        <div className="p-5 rounded-2xl bg-white dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-slate-400">
+        <div className="p-5 rounded-2xl bg-white dark:bg-[#30121B] border border-[#E8DAD5] dark:border-[#450014] shadow-sm space-y-2">
+          <div className="flex items-center justify-between text-[#756A6D]">
             <span className="text-xs font-semibold">In Escrow (Pending)</span>
-            <div className="p-2 rounded-xl bg-primary-50 dark:bg-primary-950/40 text-primary-600">
+            <div className="p-2 rounded-xl bg-[#E9D3C9]/40 text-[#A4002B]">
               <Briefcase className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-black text-slate-900 dark:text-white">
+          <p className="text-2xl font-black text-[#A4002B]">
             ${stats.inEscrow}
           </p>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[11px] text-[#756A6D] dark:text-[#D5B1A0]">
             Funds locked in active projects
           </p>
         </div>
 
-        <div className="p-5 rounded-2xl bg-white dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-slate-400">
+        <div className="p-5 rounded-2xl bg-white dark:bg-[#30121B] border border-[#E8DAD5] dark:border-[#450014] shadow-sm space-y-2">
+          <div className="flex items-center justify-between text-[#756A6D]">
             <span className="text-xs font-semibold">Proposals Submitted</span>
-            <div className="p-2 rounded-xl bg-secondary-50 dark:bg-secondary-950/40 text-secondary-600">
+            <div className="p-2 rounded-xl bg-[#E9D3C9]/40 text-[#64001D]">
               <FileText className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-black text-slate-900 dark:text-white">
+          <p className="text-2xl font-black text-[#A4002B]">
             {stats.totalApplicationsCount}
           </p>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[11px] text-[#756A6D] dark:text-[#D5B1A0]">
             {stats.acceptedApplicationsCount} accepted ({Math.round((stats.acceptedApplicationsCount / (stats.totalApplicationsCount || 1)) * 100)}% win rate)
           </p>
         </div>
 
-        <div className="p-5 rounded-2xl bg-white dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-slate-400">
+        <div className="p-5 rounded-2xl bg-white dark:bg-[#30121B] border border-[#E8DAD5] dark:border-[#450014] shadow-sm space-y-2">
+          <div className="flex items-center justify-between text-[#756A6D]">
             <span className="text-xs font-semibold">Active Projects</span>
-            <div className="p-2 rounded-xl bg-accent-50 dark:bg-accent-950/40 text-accent-600">
+            <div className="p-2 rounded-xl bg-[#E9D3C9]/40 text-[#A4002B]">
               <FolderKanban className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-black text-slate-900 dark:text-white">
+          <p className="text-2xl font-black text-[#A4002B]">
             {stats.activeContractsCount}
           </p>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[11px] text-[#756A6D] dark:text-[#D5B1A0]">
             {stats.completedContractsCount} successfully completed
           </p>
         </div>
@@ -190,13 +190,13 @@ export default function FreelancerDashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         
         {/* Earnings Growth Chart */}
-        <div className="lg:col-span-2 bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-6 space-y-4">
+        <div className="lg:col-span-2 bg-white dark:bg-[#30121B] rounded-3xl border border-[#E8DAD5] dark:border-[#450014] p-6 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <TrendingUp className="w-4 h-4 text-primary-500" />
+            <h2 className="text-base font-bold text-[#292126] dark:text-white flex items-center gap-2">
+              <TrendingUp className="w-4 h-4 text-[#A4002B]" />
               Earnings Trajectory
             </h2>
-            <Link to="/freelancer/earnings" className="text-xs text-primary-600 dark:text-primary-400 font-semibold hover:underline">
+            <Link to="/freelancer/earnings" className="text-xs text-[#A4002B] font-semibold hover:underline">
               View Detailed Ledger
             </Link>
           </div>
@@ -206,17 +206,17 @@ export default function FreelancerDashboard() {
               <AreaChart data={earningsData}>
                 <defs>
                   <linearGradient id="earningsColor" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#6366f1" stopOpacity={0.4}/>
-                    <stop offset="95%" stopColor="#6366f1" stopOpacity={0}/>
+                    <stop offset="5%" stopColor="#A4002B" stopOpacity={0.4}/>
+                    <stop offset="95%" stopColor="#D5B1A0" stopOpacity={0}/>
                   </linearGradient>
                 </defs>
-                <XAxis dataKey="name" stroke="#94a3b8" fontSize={12} tickLine={false} />
-                <YAxis stroke="#94a3b8" fontSize={12} tickLine={false} tickFormatter={(val) => `$${val}`} />
+                <XAxis dataKey="name" stroke="#756A6D" fontSize={12} tickLine={false} />
+                <YAxis stroke="#756A6D" fontSize={12} tickLine={false} tickFormatter={(val) => `$${val}`} />
                 <Tooltip
                   formatter={(value) => [`$${value}`, 'Earnings']}
-                  contentStyle={{ backgroundColor: '#1e293b', borderColor: '#334155', borderRadius: '12px', color: '#fff' }}
+                  contentStyle={{ backgroundColor: '#450014', borderColor: '#64001D', borderRadius: '12px', color: '#FAF5F2' }}
                 />
-                <Area type="monotone" dataKey="amount" stroke="#6366f1" strokeWidth={3} fillOpacity={1} fill="url(#earningsColor)" />
+                <Area type="monotone" dataKey="amount" stroke="#A4002B" strokeWidth={3} fillOpacity={1} fill="url(#earningsColor)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>

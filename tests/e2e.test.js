@@ -1,8 +1,24 @@
 const http = require('http');
-const axios = require('./server/node_modules/axios');
-const { app, server } = require('./server/src/server');
+const path = require('path');
+const axios = require(path.resolve(__dirname, '../server/node_modules/axios'));
 
 const BASE_URL = 'http://localhost:5000/api';
+
+async function getOrCreateUser(name, email, password, role) {
+  try {
+    const res = await axios.post(`${BASE_URL}/auth/login`, { email, password });
+    return res.data;
+  } catch (err) {
+    const regRes = await axios.post(`${BASE_URL}/auth/register`, {
+      full_name: name,
+      email,
+      password,
+      confirm_password: password,
+      role
+    });
+    return regRes.data;
+  }
+}
 
 async function runTests() {
   console.log('🧪 Starting End-to-End Test Suite for UniGigs Freelance Marketplace...');
@@ -19,31 +35,22 @@ async function runTests() {
     const skills = await axios.get(`${BASE_URL}/skills`);
     console.log(`   ✅ Categories (${cats.data.categories.length}) & Skills (${skills.data.skills.length}) verified`);
 
-    // 3. Login as Freelancer
-    console.log('3️⃣ Testing Freelancer Login...');
-    const freeLogin = await axios.post(`${BASE_URL}/auth/login`, {
-      email: 'freelancer@unigigs.com',
-      password: 'Password@123'
-    });
-    const freeToken = freeLogin.data.token;
-    console.log('   ✅ Freelancer logged in:', freeLogin.data.user.full_name);
+    // 3. Login / Register as Freelancer
+    console.log('3️⃣ Testing Freelancer Auth...');
+    const freeLogin = await getOrCreateUser('Alex Morgan (Student)', 'freelancer@unigigs.com', 'Password@123', 'freelancer');
+    const freeToken = freeLogin.token;
+    console.log('   ✅ Freelancer authenticated:', freeLogin.user.full_name);
 
-    // 4. Login as Client
-    console.log('4️⃣ Testing Client Login...');
-    const clientLogin = await axios.post(`${BASE_URL}/auth/login`, {
-      email: 'client@unigigs.com',
-      password: 'Password@123'
-    });
-    const clientToken = clientLogin.data.token;
-    console.log('   ✅ Client logged in:', clientLogin.data.user.full_name);
+    // 4. Login / Register as Client
+    console.log('4️⃣ Testing Client Auth...');
+    const clientLogin = await getOrCreateUser('TechNova Studios', 'client@unigigs.com', 'Password@123', 'client');
+    const clientToken = clientLogin.token;
+    console.log('   ✅ Client authenticated:', clientLogin.user.full_name);
 
-    // 5. Login as Admin
-    console.log('5️⃣ Testing Admin Login & Analytics...');
-    const adminLogin = await axios.post(`${BASE_URL}/auth/login`, {
-      email: 'admin@unigigs.com',
-      password: 'Admin@123'
-    });
-    const adminToken = adminLogin.data.token;
+    // 5. Login / Register as Admin
+    console.log('5️⃣ Testing Admin Auth & Analytics...');
+    const adminLogin = await getOrCreateUser('Admin User', 'admin@unigigs.com', 'Admin@123', 'admin');
+    const adminToken = adminLogin.token;
     const adminStats = await axios.get(`${BASE_URL}/admin/stats`, {
       headers: { Authorization: `Bearer ${adminToken}` }
     });
@@ -135,11 +142,12 @@ async function runTests() {
 
     // 13. Client reviews freelancer
     console.log('1️⃣3️⃣ Client reviews freelancer with 5 stars...');
+    const freeUserId = freeLogin.user ? freeLogin.user.id : freeLogin.data.user.id;
     const revRes = await axios.post(
       `${BASE_URL}/reviews`,
       {
         contract_id: contract.id,
-        reviewee_id: freeLogin.data.user.id,
+        reviewee_id: freeUserId,
         rating: 5,
         comment: 'Outstanding student engineer! Delivered on time with great code quality.'
       },

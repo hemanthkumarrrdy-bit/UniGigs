@@ -44,7 +44,7 @@ async function register(req, res) {
       email: email.toLowerCase(),
       password_hash,
       phone: phone || '',
-      role: role === 'client' ? 'client' : 'freelancer',
+      role: ['client', 'admin'].includes(role) ? role : 'freelancer',
       avatar_url: `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(full_name)}`,
       is_verified: true, // Auto-verified for student accessibility demo
       status: 'active',

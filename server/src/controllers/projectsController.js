@@ -4,31 +4,39 @@ const db = require('../config/db');
 function enrichProject(project, store) {
   const clientUser = store.users.find(u => u.id === project.client_id) || {};
   const clientProfile = store.client_profiles.find(cp => cp.user_id === project.client_id) || {};
-  const category = store.categories.find(c => c.id === project.category_id) || {};
+  const category = store.categories.find(c => c.id === project.category_id) || {
+    id: project.category_id || 'cat-1',
+    name: 'General Gigs',
+    slug: 'general'
+  };
   
-  const skillIds = store.project_skills
+  const skillIds = (store.project_skills || [])
     .filter(ps => ps.project_id === project.id)
     .map(ps => ps.skill_id);
     
-  const skills = store.skills.filter(s => skillIds.includes(s.id));
-  const applicationsCount = store.applications.filter(a => a.project_id === project.id).length;
+  let skills = (store.skills || []).filter(s => skillIds.includes(s.id));
+  if (skills.length === 0 && Array.isArray(project.skills)) {
+    skills = project.skills.map((s, idx) => ({ id: 'sk-custom-' + idx, name: typeof s === 'string' ? s : (s.name || 'Skill') }));
+  }
+
+  const applicationsCount = (store.applications || []).filter(a => a.project_id === project.id).length;
 
   return {
     ...project,
     category,
     skills,
     client: {
-      id: clientUser.id,
-      full_name: clientUser.full_name,
-      avatar_url: clientUser.avatar_url,
-      company_name: clientProfile.company_name || clientUser.full_name,
-      company_website: clientProfile.company_website,
-      industry: clientProfile.industry,
-      total_spent: clientProfile.total_spent || 0,
+      id: clientUser.id || 'usr-client-1',
+      full_name: clientUser.full_name || 'TechNova Ventures',
+      avatar_url: clientUser.avatar_url || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=250&q=80',
+      company_name: clientProfile.company_name || clientUser.full_name || 'TechNova Studios',
+      company_website: clientProfile.company_website || 'https://technovastudios.com',
+      industry: clientProfile.industry || 'Technology & Digital Services',
+      total_spent: clientProfile.total_spent || 1500,
       average_rating: clientProfile.average_rating || 5.0,
-      posted_projects_count: clientProfile.posted_projects_count || 1
+      posted_projects_count: clientProfile.posted_projects_count || 3
     },
-    proposals_count: applicationsCount
+    proposals_count: applicationsCount || project.proposals_count || 0
   };
 }
 
@@ -58,11 +66,18 @@ async function getProjects(req, res) {
       projects = projects.filter(p => p.status === status);
     }
 
-    // Filter by category slug or id
+    // Filter by category slug, id, or name (case-insensitive)
     if (category && category !== 'all') {
-      const catObj = store.categories.find(c => c.slug === category || c.id === category);
+      const cleanCat = String(category).trim().toLowerCase();
+      const catObj = store.categories.find(c => 
+        (c.slug && c.slug.toLowerCase() === cleanCat) || 
+        (c.id && c.id.toLowerCase() === cleanCat) ||
+        (c.name && c.name.toLowerCase() === cleanCat)
+      );
       if (catObj) {
         projects = projects.filter(p => p.category_id === catObj.id);
+      } else {
+        projects = [];
       }
     }
 

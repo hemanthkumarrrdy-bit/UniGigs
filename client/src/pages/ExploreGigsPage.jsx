@@ -1,44 +1,72 @@
-import React, { useState, useEffect } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import React, { useState, useEffect, useMemo } from 'react';
+import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import {
   Search,
-  Filter,
   DollarSign,
   Clock,
-  MapPin,
-  Users,
   Calendar,
   ChevronLeft,
   ChevronRight,
   ShieldCheck,
   CheckCircle2,
   SlidersHorizontal,
-  X
+  X,
+  Sparkles,
+  Layers,
+  ArrowRight,
+  AlertTriangle,
+  RotateCcw,
+  Briefcase
 } from 'lucide-react';
 
 export default function ExploreGigsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
 
+  // URL-derived values
+  const urlCategory = searchParams.get('category') || 'all';
+  const urlSearch = searchParams.get('search') || '';
+  const urlSkill = searchParams.get('skill') || '';
+  const urlExperience = searchParams.get('experience_level') || 'all';
+  const urlMinBudget = searchParams.get('min_budget') || '';
+  const urlMaxBudget = searchParams.get('max_budget') || '';
+  const urlSort = searchParams.get('sort') || 'latest';
+  const urlPage = parseInt(searchParams.get('page')) || 1;
+
+  // Filter states
+  const [search, setSearch] = useState(urlSearch);
+  const [category, setCategory] = useState(urlCategory);
+  const [skill, setSkill] = useState(urlSkill);
+  const [experienceLevel, setExperienceLevel] = useState(urlExperience);
+  const [minBudget, setMinBudget] = useState(urlMinBudget);
+  const [maxBudget, setMaxBudget] = useState(urlMaxBudget);
+  const [sort, setSort] = useState(urlSort);
+  const [page, setPage] = useState(urlPage);
+
+  // Data states
   const [projects, setProjects] = useState([]);
   const [categories, setCategories] = useState([]);
   const [skillsList, setSkillsList] = useState([]);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
-
-  // Filter states
-  const [search, setSearch] = useState(searchParams.get('search') || '');
-  const [category, setCategory] = useState(searchParams.get('category') || 'all');
-  const [skill, setSkill] = useState(searchParams.get('skill') || '');
-  const [experienceLevel, setExperienceLevel] = useState(searchParams.get('experience_level') || 'all');
-  const [minBudget, setMinBudget] = useState(searchParams.get('min_budget') || '');
-  const [maxBudget, setMaxBudget] = useState(searchParams.get('max_budget') || '');
-  const [sort, setSort] = useState(searchParams.get('sort') || 'latest');
-  const [page, setPage] = useState(parseInt(searchParams.get('page')) || 1);
+  const [error, setError] = useState(null);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
-  // Load categories and skills once
+  // Sync state whenever URL searchParams change (handles back/forward & category clicks)
+  useEffect(() => {
+    setCategory(urlCategory);
+    setSearch(urlSearch);
+    setSkill(urlSkill);
+    setExperienceLevel(urlExperience);
+    setMinBudget(urlMinBudget);
+    setMaxBudget(urlMaxBudget);
+    setSort(urlSort);
+    setPage(urlPage);
+  }, [urlCategory, urlSearch, urlSkill, urlExperience, urlMinBudget, urlMaxBudget, urlSort, urlPage]);
+
+  // Load categories and skills on mount
   useEffect(() => {
     Promise.all([
       api.get('/categories').catch(() => ({ data: { categories: [] } })),
@@ -49,32 +77,60 @@ export default function ExploreGigsPage() {
     });
   }, []);
 
-  // Fetch projects whenever filters change
+  // Fetch projects whenever URL parameters change
   useEffect(() => {
+    fetchProjects();
+  }, [category, search, skill, experienceLevel, minBudget, maxBudget, sort, page]);
+
+  const fetchProjects = () => {
     setLoading(true);
-    const params = new URLSearchParams();
-    if (search) params.set('search', search);
-    if (category && category !== 'all') params.set('category', category);
-    if (skill) params.set('skill', skill);
-    if (experienceLevel && experienceLevel !== 'all') params.set('experience_level', experienceLevel);
-    if (minBudget) params.set('min_budget', minBudget);
-    if (maxBudget) params.set('max_budget', maxBudget);
-    if (sort) params.set('sort', sort);
-    params.set('page', page);
+    setError(null);
 
-    setSearchParams(params);
+    const queryParams = new URLSearchParams();
+    if (search) queryParams.set('search', search);
+    if (category && category !== 'all') queryParams.set('category', category);
+    if (skill) queryParams.set('skill', skill);
+    if (experienceLevel && experienceLevel !== 'all') queryParams.set('experience_level', experienceLevel);
+    if (minBudget) queryParams.set('min_budget', minBudget);
+    if (maxBudget) queryParams.set('max_budget', maxBudget);
+    if (sort) queryParams.set('sort', sort);
+    queryParams.set('page', page);
 
-    api.get(`/projects?${params.toString()}`)
+    api.get(`/projects?${queryParams.toString()}`)
       .then((res) => {
         if (res.data.success) {
           setProjects(res.data.projects || []);
           setTotal(res.data.total || 0);
           setTotalPages(res.data.totalPages || 1);
+        } else {
+          setError(res.data.message || 'Failed to fetch gigs.');
         }
       })
-      .catch((err) => console.error(err))
+      .catch((err) => {
+        console.error('Projects fetch error:', err);
+        setError('Unable to load projects. Please verify your connection or try again.');
+      })
       .finally(() => setLoading(false));
-  }, [search, category, skill, experienceLevel, minBudget, maxBudget, sort, page]);
+  };
+
+  // Helper to push updated filter states to URL
+  const updateUrlFilters = (newFilters) => {
+    const params = new URLSearchParams(searchParams);
+    Object.entries(newFilters).forEach(([key, val]) => {
+      if (!val || val === 'all' || val === '') {
+        params.delete(key);
+      } else {
+        params.set(key, val);
+      }
+    });
+    setSearchParams(params);
+  };
+
+  const handleSelectCategory = (newCatSlug) => {
+    setCategory(newCatSlug);
+    setPage(1);
+    updateUrlFilters({ category: newCatSlug, page: 1 });
+  };
 
   const clearFilters = () => {
     setSearch('');
@@ -85,19 +141,62 @@ export default function ExploreGigsPage() {
     setMaxBudget('');
     setSort('latest');
     setPage(1);
+    setSearchParams({});
   };
+
+  const activeCategoryObj = useMemo(() => {
+    if (!category || category === 'all') return null;
+    return categories.find(
+      c => c.slug.toLowerCase() === category.toLowerCase() ||
+           c.id.toLowerCase() === category.toLowerCase() ||
+           c.name.toLowerCase() === category.toLowerCase()
+    );
+  }, [category, categories]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
       
-      {/* Header Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+      {/* 1. BREADCRUMB NAVIGATION */}
+      <nav className="flex items-center gap-2 text-xs text-[#756A6D] dark:text-[#D5B1A0] mb-5">
+        <Link to="/" className="hover:text-[#A4002B] dark:hover:text-white transition-colors">
+          Home
+        </Link>
+        <span>/</span>
+        <button
+          onClick={() => handleSelectCategory('all')}
+          className={`hover:text-[#A4002B] dark:hover:text-white transition-colors ${
+            !activeCategoryObj ? 'font-bold text-[#A4002B]' : ''
+          }`}
+        >
+          Explore Gigs
+        </button>
+        {activeCategoryObj && (
+          <>
+            <span>/</span>
+            <span className="font-bold text-[#A4002B] dark:text-white">
+              {activeCategoryObj.name}
+            </span>
+          </>
+        )}
+      </nav>
+
+      {/* 2. DYNAMIC HEADER BAR */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Explore Opportunities
-          </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Discover {total} student-friendly freelance gigs matching your expertise
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#292126] dark:text-white">
+              {activeCategoryObj ? `${activeCategoryObj.name} Projects` : 'Explore Opportunities'}
+            </h1>
+            {activeCategoryObj && (
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#A4002B] text-white">
+                Filtered
+              </span>
+            )}
+          </div>
+          <p className="text-xs sm:text-sm text-[#756A6D] dark:text-[#D5B1A0] mt-1">
+            {activeCategoryObj
+              ? `Displaying open gigs matching ${activeCategoryObj.name} • ${total} projects found`
+              : `Browse ${total} verified freelance opportunities across all university disciplines`}
           </p>
         </div>
 
@@ -105,21 +204,24 @@ export default function ExploreGigsPage() {
         <div className="flex items-center gap-3">
           <button
             onClick={() => setMobileFilterOpen(!mobileFilterOpen)}
-            className="lg:hidden flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200"
+            className="lg:hidden flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white dark:bg-[#30121B] border border-[#E8DAD5] dark:border-[#450014] text-xs font-semibold text-[#292126] dark:text-[#FAF5F2]"
           >
-            <SlidersHorizontal className="w-4 h-4 text-primary-500" />
-            Filters
+            <SlidersHorizontal className="w-4 h-4 text-[#A4002B]" />
+            Filter Gigs
           </button>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs text-slate-500 dark:text-slate-400 font-medium hidden sm:inline">Sort by:</span>
+            <span className="text-xs text-[#756A6D] dark:text-[#D5B1A0] font-medium hidden sm:inline">
+              Sort by:
+            </span>
             <select
               value={sort}
               onChange={(e) => {
                 setSort(e.target.value);
                 setPage(1);
+                updateUrlFilters({ sort: e.target.value, page: 1 });
               }}
-              className="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 focus:ring-1 focus:ring-primary-500"
+              className="px-3 py-2 rounded-xl bg-white dark:bg-[#30121B] border border-[#E8DAD5] dark:border-[#450014] text-xs font-medium text-[#292126] dark:text-[#FAF5F2] focus:ring-2 focus:ring-[#A4002B] focus:outline-none"
             >
               <option value="latest">Newest First</option>
               <option value="budget-high">Budget: High to Low</option>
@@ -130,63 +232,121 @@ export default function ExploreGigsPage() {
         </div>
       </div>
 
-      {/* Main Grid: Filters Sidebar + Projects List */}
+      {/* 3. QUICK HORIZONTAL CATEGORY PILL BAR */}
+      <div className="mb-8 pb-2 overflow-x-auto flex items-center gap-2 scrollbar-none">
+        <button
+          onClick={() => handleSelectCategory('all')}
+          className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all shadow-sm ${
+            !activeCategoryObj
+              ? 'bg-[#A4002B] text-white shadow-[#A4002B]/20'
+              : 'bg-white dark:bg-[#30121B] text-[#756A6D] dark:text-[#D5B1A0] border border-[#E8DAD5] dark:border-[#450014] hover:border-[#A4002B]'
+          }`}
+        >
+          All Categories
+        </button>
+
+        {categories.map((cat) => {
+          const isActive = activeCategoryObj?.id === cat.id;
+          return (
+            <button
+              key={cat.id}
+              onClick={() => handleSelectCategory(cat.slug)}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all shadow-sm flex items-center gap-1.5 ${
+                isActive
+                  ? 'bg-[#A4002B] text-white shadow-[#A4002B]/20'
+                  : 'bg-white dark:bg-[#30121B] text-[#756A6D] dark:text-[#D5B1A0] border border-[#E8DAD5] dark:border-[#450014] hover:border-[#A4002B]'
+              }`}
+            >
+              <span>{cat.name}</span>
+              {cat.project_count !== undefined && (
+                <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${
+                  isActive ? 'bg-white/20 text-white' : 'bg-[#FAF5F2] dark:bg-[#1D0B11] text-[#A4002B]'
+                }`}>
+                  {cat.project_count}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Active Category Filter Chip (if selected) */}
+      {activeCategoryObj && (
+        <div className="flex items-center gap-2 mb-6">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E9D3C9]/60 dark:bg-[#450014] text-[#A4002B] dark:text-[#D5B1A0] text-xs font-semibold border border-[#E8DAD5] dark:border-[#450014]">
+            <span>Category: {activeCategoryObj.name}</span>
+            <button
+              onClick={() => handleSelectCategory('all')}
+              title="Remove category filter"
+              className="p-0.5 rounded-full hover:bg-[#A4002B] hover:text-white transition-colors"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+          <button
+            onClick={clearFilters}
+            className="text-xs text-[#756A6D] hover:text-[#A4002B] underline"
+          >
+            Clear all filters
+          </button>
+        </div>
+      )}
+
+      {/* 4. MAIN CONTENT: SIDEBAR + PROJECT CARDS */}
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
         
         {/* Left Filter Sidebar */}
         <aside
           className={`lg:block ${
-            mobileFilterOpen ? 'fixed inset-0 z-50 bg-white dark:bg-slate-900 p-6 overflow-y-auto' : 'hidden'
+            mobileFilterOpen ? 'fixed inset-0 z-50 bg-[#FAF5F2] dark:bg-[#1D0B11] p-6 overflow-y-auto' : 'hidden'
           }`}
         >
           {mobileFilterOpen && (
-            <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800 mb-6 lg:hidden">
-              <span className="font-bold text-lg text-slate-900 dark:text-white">Filter Gigs</span>
-              <button onClick={() => setMobileFilterOpen(false)} className="p-1 text-slate-500">
+            <div className="flex items-center justify-between pb-4 border-b border-[#E8DAD5] dark:border-[#450014] mb-6 lg:hidden">
+              <span className="font-bold text-lg text-[#292126] dark:text-white">Filter Gigs</span>
+              <button onClick={() => setMobileFilterOpen(false)} className="p-1 text-[#756A6D]">
                 <X className="w-6 h-6" />
               </button>
             </div>
           )}
 
-          <div className="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 space-y-6">
+          <div className="bg-white dark:bg-[#30121B] rounded-2xl border border-[#E8DAD5] dark:border-[#450014] p-5 space-y-6 shadow-sm">
             
-            {/* Search Input */}
+            {/* Keyword Search */}
             <div>
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block mb-2">
+              <label className="text-xs font-bold uppercase tracking-wider text-[#292126] dark:text-[#FAF5F2] block mb-2">
                 Keyword Search
               </label>
               <div className="relative">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                <Search className="w-4 h-4 text-[#756A6D] absolute left-3 top-3" />
                 <input
                   type="text"
-                  placeholder="e.g. React, Figma, Blog..."
+                  placeholder="e.g. React, Figma, Python..."
                   value={search}
                   onChange={(e) => {
                     setSearch(e.target.value);
                     setPage(1);
+                    updateUrlFilters({ search: e.target.value, page: 1 });
                   }}
-                  className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white focus:ring-1 focus:ring-primary-500 focus:outline-none"
+                  className="w-full pl-9 pr-3 py-2 bg-[#FAF5F2] dark:bg-[#1D0B11] border border-[#E8DAD5] dark:border-[#450014] rounded-xl text-xs text-[#292126] dark:text-white focus:ring-2 focus:ring-[#A4002B] focus:outline-none"
                 />
               </div>
             </div>
 
-            {/* Category Filter */}
+            {/* Category Dropdown */}
             <div>
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block mb-2">
-                Category
+              <label className="text-xs font-bold uppercase tracking-wider text-[#292126] dark:text-[#FAF5F2] block mb-2">
+                Discipline / Category
               </label>
               <select
                 value={category}
-                onChange={(e) => {
-                  setCategory(e.target.value);
-                  setPage(1);
-                }}
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white focus:ring-1 focus:ring-primary-500"
+                onChange={(e) => handleSelectCategory(e.target.value)}
+                className="w-full px-3 py-2 bg-[#FAF5F2] dark:bg-[#1D0B11] border border-[#E8DAD5] dark:border-[#450014] rounded-xl text-xs text-[#292126] dark:text-white focus:ring-2 focus:ring-[#A4002B] focus:outline-none cursor-pointer"
               >
-                <option value="all">All Categories</option>
+                <option value="all">All 18 Categories</option>
                 {categories.map((c) => (
                   <option key={c.id} value={c.slug}>
-                    {c.name}
+                    {c.name} {c.project_count !== undefined ? `(${c.project_count})` : ''}
                   </option>
                 ))}
               </select>
@@ -194,10 +354,10 @@ export default function ExploreGigsPage() {
 
             {/* Experience Level */}
             <div>
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block mb-2">
+              <label className="text-xs font-bold uppercase tracking-wider text-[#292126] dark:text-[#FAF5F2] block mb-2">
                 Experience Level
               </label>
-              <div className="space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
+              <div className="space-y-1.5 text-xs text-[#292126] dark:text-[#D5B1A0]">
                 {['all', 'beginner', 'intermediate', 'expert'].map((lvl) => (
                   <label key={lvl} className="flex items-center gap-2 cursor-pointer capitalize">
                     <input
@@ -207,8 +367,9 @@ export default function ExploreGigsPage() {
                       onChange={() => {
                         setExperienceLevel(lvl);
                         setPage(1);
+                        updateUrlFilters({ experience_level: lvl, page: 1 });
                       }}
-                      className="text-primary-600 focus:ring-primary-500"
+                      className="accent-[#A4002B]"
                     />
                     {lvl === 'all' ? 'All Experience Levels' : lvl}
                   </label>
@@ -218,8 +379,8 @@ export default function ExploreGigsPage() {
 
             {/* Budget Range */}
             <div>
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block mb-2">
-                Budget (USD $)
+              <label className="text-xs font-bold uppercase tracking-wider text-[#292126] dark:text-[#FAF5F2] block mb-2">
+                Budget Range (USD $)
               </label>
               <div className="grid grid-cols-2 gap-2">
                 <input
@@ -229,8 +390,9 @@ export default function ExploreGigsPage() {
                   onChange={(e) => {
                     setMinBudget(e.target.value);
                     setPage(1);
+                    updateUrlFilters({ min_budget: e.target.value, page: 1 });
                   }}
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none"
+                  className="w-full px-3 py-2 bg-[#FAF5F2] dark:bg-[#1D0B11] border border-[#E8DAD5] dark:border-[#450014] rounded-xl text-xs text-[#292126] dark:text-white focus:outline-none focus:ring-1 focus:ring-[#A4002B]"
                 />
                 <input
                   type="number"
@@ -239,81 +401,135 @@ export default function ExploreGigsPage() {
                   onChange={(e) => {
                     setMaxBudget(e.target.value);
                     setPage(1);
+                    updateUrlFilters({ max_budget: e.target.value, page: 1 });
                   }}
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none"
+                  className="w-full px-3 py-2 bg-[#FAF5F2] dark:bg-[#1D0B11] border border-[#E8DAD5] dark:border-[#450014] rounded-xl text-xs text-[#292126] dark:text-white focus:outline-none focus:ring-1 focus:ring-[#A4002B]"
                 />
               </div>
             </div>
 
-            {/* Clear All Button */}
+            {/* Reset Filters Button */}
             <button
               onClick={clearFilters}
-              className="w-full py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+              className="w-full py-2.5 rounded-xl border border-[#A4002B] text-xs font-bold text-[#A4002B] hover:bg-[#A4002B] hover:text-white transition-all flex items-center justify-center gap-1.5"
             >
-              Reset Filters
+              <RotateCcw className="w-3.5 h-3.5" />
+              Reset All Filters
             </button>
           </div>
         </aside>
 
-        {/* Right Projects Content */}
-        <div className="lg:col-span-3 space-y-4">
+        {/* Right Projects Listing */}
+        <div className="lg:col-span-3 space-y-5">
           
+          {/* Error Banner */}
+          {error && (
+            <div className="p-4 rounded-2xl bg-[#C62828]/15 border border-[#C62828]/30 text-rose-300 text-xs flex items-center justify-between gap-4">
+              <div className="flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 text-[#C62828]" />
+                <span>{error}</span>
+              </div>
+              <button
+                onClick={fetchProjects}
+                className="px-3 py-1 rounded-lg bg-[#A4002B] text-white text-xs font-semibold"
+              >
+                Retry
+              </button>
+            </div>
+          )}
+
+          {/* Loading Skeletons */}
           {loading ? (
             <div className="space-y-4">
               {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="h-44 bg-white dark:bg-slate-800 rounded-2xl animate-pulse" />
+                <div
+                  key={i}
+                  className="h-44 bg-white dark:bg-[#30121B] rounded-2xl border border-[#E8DAD5] dark:border-[#450014] animate-pulse p-6 space-y-4"
+                >
+                  <div className="h-4 w-1/4 bg-[#FAF5F2] dark:bg-[#1D0B11] rounded" />
+                  <div className="h-6 w-3/4 bg-[#FAF5F2] dark:bg-[#1D0B11] rounded" />
+                  <div className="h-12 w-full bg-[#FAF5F2] dark:bg-[#1D0B11] rounded" />
+                </div>
               ))}
             </div>
           ) : projects.length === 0 ? (
-            <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-800 p-12 text-center space-y-4">
-              <Search className="w-12 h-12 text-slate-400 mx-auto" />
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                No matching projects found
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
-                Try widening your budget, resetting category filters, or searching for other skills.
-              </p>
-              <button
-                onClick={clearFilters}
-                className="px-4 py-2 rounded-xl bg-primary-600 text-white text-xs font-semibold"
-              >
-                Clear all filters
-              </button>
+            /* Proper Empty State */
+            <div className="bg-white dark:bg-[#30121B] rounded-2xl border border-[#E8DAD5] dark:border-[#450014] p-12 text-center space-y-4 shadow-sm">
+              <div className="w-16 h-16 mx-auto rounded-2xl bg-[#FAF5F2] dark:bg-[#1D0B11] text-[#A4002B] flex items-center justify-center border border-[#E8DAD5] dark:border-[#450014]">
+                <Briefcase className="w-8 h-8" />
+              </div>
+              <div className="space-y-1">
+                <h3 className="text-xl font-bold text-[#292126] dark:text-white">
+                  No gigs found in {activeCategoryObj ? activeCategoryObj.name : 'this search'}
+                </h3>
+                <p className="text-xs text-[#756A6D] dark:text-[#D5B1A0] max-w-md mx-auto">
+                  {activeCategoryObj
+                    ? `Be the first to post a freelance project under ${activeCategoryObj.name}, or explore gigs across other categories.`
+                    : 'Try widening your budget range, resetting keywords, or clearing category filters.'}
+                </p>
+              </div>
+              <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+                <button
+                  onClick={clearFilters}
+                  className="px-5 py-2.5 rounded-xl bg-[#A4002B] hover:bg-[#450014] text-white text-xs font-bold transition-all shadow-sm"
+                >
+                  View All Available Gigs
+                </button>
+                <Link
+                  to="/client/post-project"
+                  className="px-5 py-2.5 rounded-xl bg-[#D5B1A0] hover:bg-[#E9D3C9] text-[#450014] text-xs font-bold transition-all shadow-sm"
+                >
+                  Post a Project
+                </Link>
+              </div>
             </div>
           ) : (
+            /* Project Cards */
             projects.map((project) => (
               <div
                 key={project.id}
-                className="bg-white dark:bg-[#30121B] rounded-2xl border border-[#E8DAD5] dark:border-[#450014] p-6 hover:shadow-lg hover:border-[#D5B1A0] transition-all flex flex-col justify-between"
+                className="bg-white dark:bg-[#30121B] rounded-2xl border border-[#E8DAD5] dark:border-[#450014] p-6 hover:shadow-xl hover:border-[#A4002B] dark:hover:border-[#D5B1A0] transition-all flex flex-col justify-between"
               >
                 <div className="space-y-3">
+                  {/* Category, Duration & Proposals Meta */}
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="px-3 py-1 rounded-full bg-[#E9D3C9]/60 text-[#64001D] font-semibold border border-[#E8DAD5] dark:border-[#450014]">
-                      {project.category?.name || 'General Project'}
-                    </span>
-                    <div className="flex items-center gap-3 text-[#756A6D] dark:text-[#D5B1A0]">
+                    <div className="flex items-center gap-2">
+                      <span className="px-3 py-1 rounded-full bg-[#E9D3C9]/70 dark:bg-[#450014] text-[#64001D] dark:text-[#D5B1A0] font-bold border border-[#E8DAD5] dark:border-[#450014]">
+                        {project.category?.name || 'General Project'}
+                      </span>
+                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-[#258451]/10 text-[#258451] border border-[#258451]/20">
+                        {project.status || 'Open'}
+                      </span>
+                      <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-[#FAF5F2] dark:bg-[#1D0B11] text-[#756A6D] dark:text-[#D5B1A0] capitalize">
+                        {project.experience_level || 'All levels'}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-3 text-xs text-[#756A6D] dark:text-[#D5B1A0]">
                       <span className="flex items-center gap-1">
                         <Clock className="w-3.5 h-3.5" />
-                        {project.project_duration}
+                        {project.project_duration || 'Flexible'}
                       </span>
                       <span className="flex items-center gap-1">
-                        <Users className="w-3.5 h-3.5" />
-                        {project.proposals_count || 0} proposals
+                        <Calendar className="w-3.5 h-3.5" />
+                        {project.deadline ? new Date(project.deadline).toLocaleDateString() : 'Rolling'}
                       </span>
                     </div>
                   </div>
 
+                  {/* Title */}
                   <Link to={`/gigs/${project.id}`} className="block group">
-                    <h2 className="text-lg sm:text-xl font-bold text-[#A4002B] group-hover:underline transition-colors">
+                    <h2 className="text-lg sm:text-xl font-bold text-[#A4002B] dark:text-white group-hover:text-[#450014] dark:group-hover:text-[#D5B1A0] group-hover:underline transition-colors">
                       {project.title}
                     </h2>
                   </Link>
 
+                  {/* Description */}
                   <p className="text-xs sm:text-sm text-[#292126] dark:text-[#FAF5F2] line-clamp-2 leading-relaxed">
                     {project.description}
                   </p>
 
-                  {/* Skills tags */}
+                  {/* Skills Pills */}
                   <div className="flex flex-wrap gap-1.5 pt-1">
                     {project.skills?.map((sk) => (
                       <span
@@ -326,37 +542,39 @@ export default function ExploreGigsPage() {
                   </div>
                 </div>
 
-                {/* Footer of Card */}
-                <div className="pt-4 mt-4 border-t border-[#E8DAD5] dark:border-[#450014] flex flex-wrap items-center justify-between gap-4">
-                  <div className="flex items-center gap-4">
+                {/* Footer Meta: Budget, Client Info, Actions */}
+                <div className="pt-4 mt-5 border-t border-[#E8DAD5] dark:border-[#450014] flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex items-center gap-5">
                     <div>
-                      <span className="text-[10px] uppercase tracking-wider text-[#756A6D] block font-semibold">
+                      <span className="text-[10px] uppercase tracking-wider text-[#756A6D] dark:text-[#D5B1A0] block font-bold">
                         Budget
                       </span>
-                      <span className="text-lg font-extrabold text-[#A4002B]">
+                      <span className="text-lg font-black text-[#A4002B] dark:text-white">
                         ${project.budget}
                       </span>
                     </div>
-                    <div className="text-xs text-[#756A6D] dark:text-[#D5B1A0]">
-                      <span>Posted by </span>
+
+                    <div className="text-xs text-[#756A6D] dark:text-[#D5B1A0] border-l border-[#E8DAD5] dark:border-[#450014] pl-4">
+                      <span className="block text-[10px] uppercase font-bold text-[#756A6D]">Client</span>
                       <span className="font-semibold text-[#292126] dark:text-white">
-                        {project.client?.company_name || project.client?.full_name}
+                        {project.client?.company_name || project.client?.full_name || 'Verified Business'}
                       </span>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2.5">
                     <Link
                       to={`/gigs/${project.id}`}
-                      className="px-4 py-2 rounded-xl border border-[#A4002B] text-[#A4002B] hover:bg-[#FAF5F2] text-xs font-semibold transition-colors"
+                      className="px-4 py-2 rounded-xl border border-[#A4002B] text-[#A4002B] dark:text-[#D5B1A0] hover:bg-[#FAF5F2] dark:hover:bg-[#1D0B11] text-xs font-bold transition-all"
                     >
                       View Details
                     </Link>
                     <Link
                       to={`/gigs/${project.id}?apply=true`}
-                      className="px-4 py-2 rounded-xl bg-[#A4002B] hover:bg-[#450014] text-white text-xs font-semibold shadow-sm transition-colors"
+                      className="px-4 py-2 rounded-xl bg-[#A4002B] hover:bg-[#450014] text-white text-xs font-bold shadow-md shadow-[#A4002B]/20 transition-all flex items-center gap-1.5"
                     >
                       Apply Now
+                      <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
                   </div>
                 </div>
@@ -369,18 +587,26 @@ export default function ExploreGigsPage() {
             <div className="flex items-center justify-center gap-2 pt-6">
               <button
                 disabled={page <= 1}
-                onClick={() => setPage(p => Math.max(1, p - 1))}
-                className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 disabled:opacity-40 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                onClick={() => {
+                  const newPage = Math.max(1, page - 1);
+                  setPage(newPage);
+                  updateUrlFilters({ page: newPage });
+                }}
+                className="p-2 rounded-xl border border-[#E8DAD5] dark:border-[#450014] disabled:opacity-40 text-[#292126] dark:text-white hover:bg-[#FAF5F2] dark:hover:bg-[#1D0B11]"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
-              <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+              <span className="text-xs font-bold text-[#292126] dark:text-white">
                 Page {page} of {totalPages}
               </span>
               <button
                 disabled={page >= totalPages}
-                onClick={() => setPage(p => Math.min(totalPages, p + 1))}
-                className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 disabled:opacity-40 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                onClick={() => {
+                  const newPage = Math.min(totalPages, page + 1);
+                  setPage(newPage);
+                  updateUrlFilters({ page: newPage });
+                }}
+                className="p-2 rounded-xl border border-[#E8DAD5] dark:border-[#450014] disabled:opacity-40 text-[#292126] dark:text-white hover:bg-[#FAF5F2] dark:hover:bg-[#1D0B11]"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>

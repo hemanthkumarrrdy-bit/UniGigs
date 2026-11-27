@@ -59,10 +59,10 @@ export default function FreelancersPage() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-3xl font-extrabold tracking-tight text-[#292126] dark:text-white">
             Find Student Freelancers
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-sm text-[#756A6D] dark:text-[#D5B1A0] mt-1">
             Discover verified university talent and emerging specialists ready to build your next project
           </p>
         </div>
@@ -70,13 +70,13 @@ export default function FreelancersPage() {
         {/* Search bar */}
         <div className="flex items-center gap-3">
           <div className="relative w-full sm:w-64">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+            <Search className="w-4 h-4 text-[#756A6D] absolute left-3 top-3" />
             <input
               type="text"
               placeholder="Search by name, skill, college..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-primary-500"
+              className="w-full pl-9 pr-3 py-2 bg-white dark:bg-[#30121B] border border-[#E8DAD5] dark:border-[#450014] rounded-xl text-xs text-[#292126] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#A4002B]"
             />
           </div>
         </div>
@@ -87,17 +87,21 @@ export default function FreelancersPage() {
         <button
           onClick={() => setSkill('')}
           className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
-            !skill ? 'bg-primary-600 text-white' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
+            !skill
+              ? 'bg-[#A4002B] text-white shadow-sm'
+              : 'bg-white dark:bg-[#30121B] text-[#756A6D] dark:text-[#D5B1A0] border border-[#E8DAD5] dark:border-[#450014] hover:border-[#A4002B]'
           }`}
         >
           All Skills
         </button>
-        {skillsList.slice(0, 7).map((s) => (
+        {skillsList.slice(0, 10).map((s) => (
           <button
             key={s.id}
             onClick={() => setSkill(s.name)}
             className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
-              skill === s.name ? 'bg-primary-600 text-white' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
+              skill === s.name
+                ? 'bg-[#A4002B] text-white shadow-sm'
+                : 'bg-white dark:bg-[#30121B] text-[#756A6D] dark:text-[#D5B1A0] border border-[#E8DAD5] dark:border-[#450014] hover:border-[#A4002B]'
             }`}
           >
             {s.name}
@@ -109,13 +113,13 @@ export default function FreelancersPage() {
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div key={i} className="h-64 bg-white dark:bg-slate-800 rounded-2xl animate-pulse" />
+            <div key={i} className="h-64 bg-white dark:bg-[#30121B] rounded-2xl border border-[#E8DAD5] dark:border-[#450014] animate-pulse" />
           ))}
         </div>
       ) : freelancers.length === 0 ? (
-        <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-800 p-12 text-center space-y-3">
-          <p className="font-bold text-slate-900 dark:text-white">No freelancers found</p>
-          <p className="text-xs text-slate-500">Try modifying your skill filter or search query.</p>
+        <div className="bg-white dark:bg-[#30121B] rounded-2xl border border-[#E8DAD5] dark:border-[#450014] p-12 text-center space-y-3">
+          <p className="font-bold text-[#292126] dark:text-white">No freelancers found</p>
+          <p className="text-xs text-[#756A6D] dark:text-[#D5B1A0]">Try modifying your skill filter or search query.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

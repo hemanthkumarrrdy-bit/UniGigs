@@ -29,6 +29,16 @@ async function register(req, res) {
       return res.status(400).json({ success: false, message: 'Passwords do not match.' });
     }
 
+    if (role === 'admin') {
+      return res.status(403).json({
+        success: false,
+        message: 'Administrator registration is restricted. Administrator accounts must be provisioned directly by system administrators.'
+      });
+    }
+
+    const validRoles = ['freelancer', 'client'];
+    const assignedRole = validRoles.includes(role) ? role : 'freelancer';
+
     const store = db.getStore();
     const existing = store.users.find(u => u.email.toLowerCase() === email.toLowerCase());
     if (existing) {
@@ -44,7 +54,7 @@ async function register(req, res) {
       email: email.toLowerCase(),
       password_hash,
       phone: phone || '',
-      role: ['client', 'admin'].includes(role) ? role : 'freelancer',
+      role: assignedRole,
       avatar_url: `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(full_name)}`,
       is_verified: true, // Auto-verified for student accessibility demo
       status: 'active',
@@ -141,9 +151,60 @@ async function login(req, res) {
       return res.status(403).json({ success: false, message: 'This account has been suspended by an administrator.' });
     }
 
+    if (user.role === 'admin') {
+      return res.status(403).json({
+        success: false,
+        message: 'Administrator accounts must sign in via the restricted admin portal at /admin/login.'
+      });
+    }
+
     const isMatch = await bcrypt.compare(password, user.password_hash);
     if (!isMatch) {
       return res.status(401).json({ success: false, message: 'Invalid email or password.' });
+    }
+
+    const token = generateToken(user);
+
+    res.json({
+      success: true,
+      token,
+      user: {
+        id: user.id,
+        full_name: user.full_name,
+        email: user.email,
+        role: user.role,
+        avatar_url: user.avatar_url,
+        is_verified: user.is_verified
+      }
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+}
+
+// 2b. RESTRICTED ADMIN LOGIN
+async function adminLogin(req, res) {
+  try {
+    const { email, password } = req.body;
+
+    if (!email || !password) {
+      return res.status(400).json({ success: false, message: 'Please provide administrator email and password.' });
+    }
+
+    const store = db.getStore();
+    const user = store.users.find(u => u.email.toLowerCase() === email.toLowerCase());
+
+    if (!user || user.role !== 'admin') {
+      return res.status(403).json({ success: false, message: 'Access denied. Administrator privileges required.' });
+    }
+
+    if (user.status === 'suspended') {
+      return res.status(403).json({ success: false, message: 'This administrator account has been suspended.' });
+    }
+
+    const isMatch = await bcrypt.compare(password, user.password_hash);
+    if (!isMatch) {
+      return res.status(401).json({ success: false, message: 'Invalid administrator credentials.' });
     }
 
     const token = generateToken(user);
@@ -257,6 +318,7 @@ async function resetPassword(req, res) {
 module.exports = {
   register,
   login,
+  adminLogin,
   getMe,
   forgotPassword,
   resetPassword

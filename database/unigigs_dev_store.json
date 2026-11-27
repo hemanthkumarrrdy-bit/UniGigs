@@ -48,10 +48,10 @@
       "graduation_year": 2026,
       "hourly_rate": 20,
       "experience_level": "beginner",
-      "completed_projects_count": 3,
-      "total_earnings": 1350,
+      "completed_projects_count": 4,
+      "total_earnings": 1800,
       "average_rating": 5,
-      "total_reviews_count": 2,
+      "total_reviews_count": 3,
       "profile_completion_percentage": 50,
       "created_at": "2026-11-26T18:08:53.728Z"
     }
@@ -64,9 +64,9 @@
       "industry": "Technology & Digital Services",
       "company_size": "1-10 employees",
       "about_company": "Collaborating with talented student freelancers for our business needs.",
-      "total_spent": 1350,
-      "posted_projects_count": 3,
-      "hired_freelancers_count": 3,
+      "total_spent": 1800,
+      "posted_projects_count": 4,
+      "hired_freelancers_count": 4,
       "average_rating": 5,
       "created_at": "2026-11-26T18:08:53.897Z"
     },
@@ -275,6 +275,28 @@
   ],
   "projects": [
     {
+      "id": "proj-1795756006795",
+      "client_id": "usr-1795716533897",
+      "category_id": "cat-1",
+      "title": "Full Stack React & Node University Attendance App",
+      "description": "Complete student check-in app with QR scanner and analytics.",
+      "budget": 450,
+      "payment_type": "fixed",
+      "project_duration": "2 weeks",
+      "deadline": "2026-12-27T05:06:46.795Z",
+      "application_deadline": "2026-12-11T05:06:46.795Z",
+      "experience_level": "intermediate",
+      "work_location": "Remote",
+      "is_remote": true,
+      "freelancers_needed": 1,
+      "status": "Completed",
+      "featured": false,
+      "views_count": 0,
+      "proposals_count": 1,
+      "created_at": "2026-11-27T05:06:46.795Z",
+      "updated_at": "2026-11-27T05:06:46.795Z"
+    },
+    {
       "id": "proj-1795718194434",
       "client_id": "usr-1795716533897",
       "category_id": "cat-1",
@@ -386,6 +408,21 @@
       "id": "ps-1795718194434-871",
       "project_id": "proj-1795718194434",
       "skill_id": "sk-6"
+    },
+    {
+      "id": "ps-1795756006796-321",
+      "project_id": "proj-1795756006795",
+      "skill_id": "sk-1"
+    },
+    {
+      "id": "ps-1795756006796-373",
+      "project_id": "proj-1795756006795",
+      "skill_id": "sk-2"
+    },
+    {
+      "id": "ps-1795756006796-210",
+      "project_id": "proj-1795756006795",
+      "skill_id": "sk-6"
     }
   ],
   "project_attachments": [],
@@ -422,6 +459,17 @@
       "status": "Accepted",
       "created_at": "2026-11-26T18:36:34.443Z",
       "updated_at": "2026-11-26T18:36:34.454Z"
+    },
+    {
+      "id": "app-1795756006809",
+      "project_id": "proj-1795756006795",
+      "freelancer_id": "usr-1795716533728",
+      "cover_letter": "Hello!\n\nI came across your project \"Full Stack React & Node University Attendance App\" and would love to assist you in delivering this with high quality.\n\nAs a student developer specializing in Web Development, Problem Solving, I have hands-on experience delivering clean, modern, and well-structured code. \n\nHere is my approach for your project:\n1. Review requirements & establish milestone roadmap\n2. Iterative implementation with regular status updates and preview links\n3. Thorough testing, bug fixing, and clean handover with documentation\n\nI pride myself on clear daily communication and prompt delivery. Let's discuss your timeline and how I can help bring this to completion!\n\nBest regards,",
+      "bid_amount": 450,
+      "estimated_duration": "12 days",
+      "status": "Accepted",
+      "created_at": "2026-11-27T05:06:46.809Z",
+      "updated_at": "2026-11-27T05:06:46.825Z"
     }
   ],
   "proposals": [],
@@ -468,6 +516,20 @@
       "payment_status": "Released",
       "created_at": "2026-11-26T18:36:34.454Z",
       "updated_at": "2026-11-26T18:36:34.489Z"
+    },
+    {
+      "id": "cnt-1795756006825",
+      "project_id": "proj-1795756006795",
+      "application_id": "app-1795756006809",
+      "client_id": "usr-1795716533897",
+      "freelancer_id": "usr-1795716533728",
+      "title": "Full Stack React & Node University Attendance App",
+      "agreed_budget": 450,
+      "deadline": "2026-12-27T05:06:46.795Z",
+      "status": "Completed",
+      "payment_status": "Released",
+      "created_at": "2026-11-27T05:06:46.825Z",
+      "updated_at": "2026-11-27T05:06:46.884Z"
     }
   ],
   "milestones": [
@@ -500,6 +562,16 @@
       "due_date": "2026-12-26T18:36:34.434Z",
       "status": "Approved",
       "created_at": "2026-11-26T18:36:34.454Z"
+    },
+    {
+      "id": "mls-1795756006825",
+      "contract_id": "cnt-1795756006825",
+      "title": "Project Milestone 1: Deliverable Completion",
+      "description": "Complete project deliverables as specified in proposal.",
+      "amount": 450,
+      "due_date": "2026-12-27T05:06:46.795Z",
+      "status": "Approved",
+      "created_at": "2026-11-27T05:06:46.825Z"
     }
   ],
   "submissions": [
@@ -538,6 +610,18 @@
       "status": "Approved",
       "feedback": "Excellent work! Everything looks great.",
       "created_at": "2026-11-26T18:36:34.466Z"
+    },
+    {
+      "id": "sub-1795756006844",
+      "contract_id": "cnt-1795756006825",
+      "milestone_id": null,
+      "freelancer_id": "usr-1795716533728",
+      "notes": "Initial production build completed. All requirements verified.",
+      "attachment_urls": "",
+      "external_link": "https://github.com/rahul-unigigs/attendance-app",
+      "status": "Approved",
+      "feedback": "Excellent work! Everything looks great.",
+      "created_at": "2026-11-27T05:06:46.844Z"
     }
   ],
   "conversations": [
@@ -561,6 +645,13 @@
       "last_message": "Contract started for project: Full Stack React & Node University Attendance App",
       "last_message_at": "2026-11-26T18:36:34.454Z",
       "created_at": "2026-11-26T18:36:34.454Z"
+    },
+    {
+      "id": "conv-1795756006825",
+      "project_id": "proj-1795756006795",
+      "last_message": "Contract started for project: Full Stack React & Node University Attendance App",
+      "last_message_at": "2026-11-27T05:06:46.825Z",
+      "created_at": "2026-11-27T05:06:46.825Z"
     }
   ],
   "conversation_members": [
@@ -597,6 +688,18 @@
     {
       "id": "cm-1795718194454-2",
       "conversation_id": "conv-1795718194454",
+      "user_id": "usr-1795716533728",
+      "unread_count": 0
+    },
+    {
+      "id": "cm-1795756006825-1",
+      "conversation_id": "conv-1795756006825",
+      "user_id": "usr-1795716533897",
+      "unread_count": 0
+    },
+    {
+      "id": "cm-1795756006825-2",
+      "conversation_id": "conv-1795756006825",
       "user_id": "usr-1795716533728",
       "unread_count": 0
     }
@@ -648,6 +751,21 @@
       "payment_method": "card",
       "status": "Paid",
       "created_at": "2026-11-26T18:36:34.489Z"
+    },
+    {
+      "id": "pay-1795756006884",
+      "contract_id": "cnt-1795756006825",
+      "client_id": "usr-1795716533897",
+      "freelancer_id": "usr-1795716533728",
+      "amount": 450,
+      "platform_fee": 22.5,
+      "freelancer_amount": 427.5,
+      "razorpay_order_id": "order_test_1795756006884",
+      "razorpay_payment_id": "pay_test_1795756006884",
+      "razorpay_signature": "sig_test_verified",
+      "payment_method": "card",
+      "status": "Paid",
+      "created_at": "2026-11-27T05:06:46.884Z"
     }
   ],
   "payment_events": [],
@@ -674,6 +792,16 @@
       "comment": "Outstanding student engineer! Delivered on time with great code quality.",
       "role_type": "freelancer",
       "created_at": "2026-11-26T18:36:34.502Z"
+    },
+    {
+      "id": "rev-1795756006905",
+      "contract_id": "cnt-1795756006825",
+      "reviewer_id": "usr-1795716533897",
+      "reviewee_id": "usr-1795716533728",
+      "rating": 5,
+      "comment": "Outstanding student engineer! Delivered on time with great code quality.",
+      "role_type": "freelancer",
+      "created_at": "2026-11-27T05:06:46.905Z"
     }
   ],
   "notifications": [
@@ -876,6 +1004,66 @@
       "link": "/freelancer/reviews",
       "is_read": false,
       "created_at": "2026-11-26T18:36:34.502Z"
+    },
+    {
+      "id": "notif-1795756006809",
+      "user_id": "usr-1795716533897",
+      "title": "New Proposal Received",
+      "message": "Alex Morgan (Student) submitted a proposal for \"Full Stack React & Node University Attendance App\".",
+      "type": "application",
+      "link": "/client/applications",
+      "is_read": false,
+      "created_at": "2026-11-27T05:06:46.809Z"
+    },
+    {
+      "id": "notif-1795756006825",
+      "user_id": "usr-1795716533728",
+      "title": "Congratulations! You Have Been Hired 🎉",
+      "message": "Your proposal for \"Full Stack React & Node University Attendance App\" has been accepted. A contract is now active!",
+      "type": "contract",
+      "link": "/freelancer/contracts/cnt-1795756006825",
+      "is_read": false,
+      "created_at": "2026-11-27T05:06:46.825Z"
+    },
+    {
+      "id": "notif-1795756006844",
+      "user_id": "usr-1795716533897",
+      "title": "Work Deliverable Submitted",
+      "message": "Alex Morgan (Student) submitted deliverables for \"Full Stack React & Node University Attendance App\". Please review and approve.",
+      "type": "submission",
+      "link": "/client/contracts/cnt-1795756006825",
+      "is_read": false,
+      "created_at": "2026-11-27T05:06:46.844Z"
+    },
+    {
+      "id": "notif-1795756006863",
+      "user_id": "usr-1795716533728",
+      "title": "Deliverable Approved! 🎉",
+      "message": "Your deliverable for \"Full Stack React & Node University Attendance App\" was approved by the client!",
+      "type": "submission",
+      "link": "/freelancer/contracts/cnt-1795756006825",
+      "is_read": false,
+      "created_at": "2026-11-27T05:06:46.863Z"
+    },
+    {
+      "id": "notif-1795756006884",
+      "user_id": "usr-1795716533728",
+      "title": "Contract Completed & Payment Released! 💰",
+      "message": "The client has approved all work for \"Full Stack React & Node University Attendance App\". Earnings of $427.50 have been credited to your account!",
+      "type": "payment",
+      "link": "/freelancer/earnings",
+      "is_read": false,
+      "created_at": "2026-11-27T05:06:46.884Z"
+    },
+    {
+      "id": "notif-1795756006905",
+      "user_id": "usr-1795716533728",
+      "title": "New Review Received ⭐",
+      "message": "TechNova Studios left you a 5-star review: \"Outstanding student engineer! Delivered ...\"",
+      "type": "review",
+      "link": "/freelancer/reviews",
+      "is_read": false,
+      "created_at": "2026-11-27T05:06:46.905Z"
     }
   ],
   "portfolio_projects": [],

@@ -131,41 +131,42 @@ export default function LoginPage() {
           <p className="text-[11px] font-bold uppercase tracking-wider text-[#756A6D] text-center">
             Instant 1-Click Demo Accounts
           </p>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 gap-2.5">
             <button
               type="button"
               onClick={() => handleQuickDemo('freelancer')}
               disabled={loading}
-              className="p-2 rounded-xl border border-[#E8DAD5] dark:border-[#450014] bg-[#FAF5F2] dark:bg-[#1D0B11] hover:bg-[#E9D3C9] dark:hover:bg-[#450014] text-[#A4002B] dark:text-[#D5B1A0] text-[11px] font-semibold text-center transition-colors"
+              className="p-2.5 rounded-xl border border-[#E8DAD5] dark:border-[#450014] bg-[#FAF5F2] dark:bg-[#1D0B11] hover:bg-[#E9D3C9] dark:hover:bg-[#450014] text-[#A4002B] dark:text-[#D5B1A0] text-xs font-semibold text-center transition-colors shadow-sm"
             >
-              🎓 Student
+              🎓 Student Freelancer
             </button>
             <button
               type="button"
               onClick={() => handleQuickDemo('client')}
               disabled={loading}
-              className="p-2 rounded-xl border border-[#E8DAD5] dark:border-[#450014] bg-[#FAF5F2] dark:bg-[#1D0B11] hover:bg-[#E9D3C9] dark:hover:bg-[#450014] text-[#A4002B] dark:text-[#D5B1A0] text-[11px] font-semibold text-center transition-colors"
+              className="p-2.5 rounded-xl border border-[#E8DAD5] dark:border-[#450014] bg-[#FAF5F2] dark:bg-[#1D0B11] hover:bg-[#E9D3C9] dark:hover:bg-[#450014] text-[#A4002B] dark:text-[#D5B1A0] text-xs font-semibold text-center transition-colors shadow-sm"
             >
-              💼 Client
-            </button>
-            <button
-              type="button"
-              onClick={() => handleQuickDemo('admin')}
-              disabled={loading}
-              className="p-2 rounded-xl border border-[#E8DAD5] dark:border-[#450014] bg-[#FAF5F2] dark:bg-[#1D0B11] hover:bg-[#E9D3C9] dark:hover:bg-[#450014] text-[#A4002B] dark:text-[#D5B1A0] text-[11px] font-semibold text-center transition-colors"
-            >
-              🛡️ Admin
+              💼 Client / Business
             </button>
           </div>
         </div>
 
-        {/* Signup Redirect */}
-        <p className="text-center text-xs text-[#756A6D] dark:text-[#D5B1A0]">
-          Don't have an account yet?{' '}
-          <Link to="/register" className="font-semibold text-[#A4002B] hover:underline">
-            Create an account
-          </Link>
-        </p>
+        {/* Signup Redirect & Admin Access Link */}
+        <div className="text-center space-y-2 pt-1">
+          <p className="text-xs text-[#756A6D] dark:text-[#D5B1A0]">
+            Don't have an account yet?{' '}
+            <Link to="/register" className="font-semibold text-[#A4002B] hover:underline">
+              Create an account
+            </Link>
+          </p>
+          <p className="text-[11px] text-[#756A6D]/80 dark:text-[#D5B1A0]/70">
+            System Administrator?{' '}
+            <Link to="/admin/login" className="text-[#A4002B] dark:text-[#D5B1A0] font-medium hover:underline inline-flex items-center gap-1">
+              <ShieldCheck className="w-3.5 h-3.5 inline" />
+              Secure Portal
+            </Link>
+          </p>
+        </div>
 
       </div>
     </div>

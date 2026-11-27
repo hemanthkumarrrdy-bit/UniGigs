@@ -45,6 +45,19 @@ export function AuthProvider({ children }) {
     throw new Error(res.data.message || 'Login failed');
   };
 
+  const adminLogin = async (email, password) => {
+    const res = await api.post('/auth/admin-login', { email, password });
+    if (res.data.success) {
+      const { token: jwtToken, user: userData } = res.data;
+      setToken(jwtToken);
+      setUser(userData);
+      localStorage.setItem('unigigs_token', jwtToken);
+      localStorage.setItem('unigigs_user', JSON.stringify(userData));
+      return userData;
+    }
+    throw new Error(res.data.message || 'Admin authentication failed');
+  };
+
   const register = async (formData) => {
     const res = await api.post('/auth/register', formData);
     if (res.data.success) {
@@ -79,15 +92,16 @@ export function AuthProvider({ children }) {
 
   // Quick Demo Login Helper
   const demoLogin = async (role) => {
+    if (role === 'admin') {
+      return await adminLogin('admin@unigigs.com', 'Admin@123');
+    }
+
     let email = 'freelancer@unigigs.com';
     let password = 'Password@123';
 
     if (role === 'client') {
       email = 'client@unigigs.com';
       password = 'Password@123';
-    } else if (role === 'admin') {
-      email = 'admin@unigigs.com';
-      password = 'Admin@123';
     }
 
     return await login(email, password);
@@ -102,6 +116,7 @@ export function AuthProvider({ children }) {
     isClient: user?.role === 'client',
     isAdmin: user?.role === 'admin',
     login,
+    adminLogin,
     register,
     logout,
     refreshUser,

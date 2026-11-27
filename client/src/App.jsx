@@ -46,6 +46,7 @@ import ClientReviews from './pages/client/ClientReviews';
 
 // Admin Pages
 import AdminDashboard from './pages/admin/AdminDashboard';
+import AdminLoginPage from './pages/admin/AdminLoginPage';
 import AdminUsers from './pages/admin/AdminUsers';
 import AdminProjects from './pages/admin/AdminProjects';
 import AdminDisputes from './pages/admin/AdminDisputes';
@@ -61,6 +62,10 @@ function ProtectedRoute({ children, allowedRoles }) {
   }
 
   if (!isAuthenticated) {
+    // If route is restricted to administrators, send directly to admin portal
+    if (allowedRoles && allowedRoles.includes('admin') && !allowedRoles.includes('freelancer') && !allowedRoles.includes('client')) {
+      return <Navigate to="/admin/login" replace />;
+    }
     return <Navigate to="/login" replace />;
   }
 
@@ -137,6 +142,9 @@ export default function App() {
         <Route path="notifications" element={<FreelancerNotifications />} />
         <Route path="settings" element={<FreelancerSettings />} />
       </Route>
+
+      {/* Dedicated Admin Login */}
+      <Route path="/admin/login" element={<AdminLoginPage />} />
 
       {/* Admin Panel Protected Routes */}
       <Route

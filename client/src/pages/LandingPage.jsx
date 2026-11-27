@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../services/api';
-import ThreeHeroCanvas from '../components/ThreeHeroCanvas';
 import ThreeTiltCard from '../components/ThreeTiltCard';
 import {
   Search,
@@ -104,56 +103,39 @@ export default function LandingPage() {
         {/* Decorative background glows */}
         <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[650px] h-[450px] bg-gradient-to-tr from-[#A4002B]/30 via-[#D5B1A0]/15 to-[#450014]/20 blur-[120px] rounded-full -z-10 pointer-events-none" />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            
-            {/* Left Column: Heading, Value Prop & CTAs */}
-            <div className="lg:col-span-7 text-center lg:text-left space-y-6">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-[#D5B1A0]/40 text-[#FAF5F2] text-xs font-semibold shadow-sm animate-pulse">
-                <Sparkles className="w-4 h-4 text-[#D5B1A0]" />
-                The Premier Student & Freelance Marketplace
-              </div>
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-7">
+          
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-[#D5B1A0]/40 text-[#FAF5F2] text-xs font-semibold shadow-sm animate-pulse">
+            <Sparkles className="w-4 h-4 text-[#D5B1A0]" />
+            The Premier Student & Freelance Marketplace
+          </div>
 
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.12]">
-                Turn Your Skills Into Opportunities.
-              </h1>
-              
-              <p className="text-base sm:text-lg text-[#D5B1A0] max-w-xl mx-auto lg:mx-0 leading-relaxed font-normal">
-                Connect with verified clients, showcase academic portfolios, apply for high-value freelance projects, and turn your college knowledge into real-world earnings.
-              </p>
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.12] max-w-4xl mx-auto">
+            Turn Your Skills Into Opportunities.
+          </h1>
+          
+          <p className="text-base sm:text-lg text-[#D5B1A0] max-w-2xl mx-auto leading-relaxed font-normal">
+            Connect with verified clients, showcase academic portfolios, apply for high-value freelance projects, and turn your college knowledge into real-world earnings.
+          </p>
 
-              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
-                <Link
-                  to="/gigs"
-                  className="px-6 py-3.5 rounded-xl bg-[#A4002B] hover:bg-[#450014] text-white font-semibold text-sm sm:text-base border border-[#FAF5F2]/25 shadow-lg shadow-black/25 transition-all hover:scale-105 flex items-center gap-2"
-                >
-                  Explore Opportunities
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-                <Link
-                  to="/freelancers"
-                  className="px-6 py-3.5 rounded-xl bg-[#D5B1A0] hover:bg-[#E9D3C9] text-[#450014] font-semibold text-sm sm:text-base shadow-md transition-all hover:scale-105 flex items-center gap-2"
-                >
-                  Hire Freelancers
-                </Link>
-              </div>
-            </div>
-
-            {/* Right Column: 3D WebGL Interactive Core Canvas */}
-            <div className="lg:col-span-5 relative flex items-center justify-center">
-              <div className="w-full max-w-[420px] aspect-square relative rounded-3xl p-3 bg-gradient-to-b from-white/10 via-transparent to-[#D5B1A0]/10 border border-[#D5B1A0]/30 backdrop-blur-sm shadow-2xl">
-                <ThreeHeroCanvas />
-                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-[#450014]/90 backdrop-blur-md border border-[#D5B1A0]/30 text-[11px] font-medium text-[#FAF5F2] flex items-center gap-1.5 shadow-md pointer-events-none">
-                  <Sparkles className="w-3 h-3 text-[#D5B1A0]" />
-                  Interactive 3D Universe • Move cursor to orbit
-                </div>
-              </div>
-            </div>
-
+          <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
+            <Link
+              to="/gigs"
+              className="px-6 py-3.5 rounded-xl bg-[#A4002B] hover:bg-[#450014] text-white font-semibold text-sm sm:text-base border border-[#FAF5F2]/25 shadow-lg shadow-black/25 transition-all hover:scale-105 flex items-center gap-2"
+            >
+              Explore Opportunities
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+            <Link
+              to="/freelancers"
+              className="px-6 py-3.5 rounded-xl bg-[#D5B1A0] hover:bg-[#E9D3C9] text-[#450014] font-semibold text-sm sm:text-base shadow-md transition-all hover:scale-105 flex items-center gap-2"
+            >
+              Hire Freelancers
+            </Link>
           </div>
 
           {/* Search Box */}
-          <div className="max-w-4xl mx-auto pt-10">
+          <div className="max-w-4xl mx-auto pt-6 text-left">
             <form
               onSubmit={handleSearch}
               className="bg-white dark:bg-[#30121B] p-2 sm:p-3 rounded-2xl shadow-xl shadow-black/20 border border-[#E8DAD5] dark:border-[#450014] flex flex-col sm:flex-row items-center gap-2"

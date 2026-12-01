@@ -9,6 +9,7 @@ const { Server } = require('socket.io');
 const db = require('./config/db');
 const { setupSocketIO } = require('./sockets/socketHandler');
 const errorHandler = require('./middleware/errorHandler');
+const { verifyCsrf } = require('./middleware/auth');
 
 // Route imports
 const authRoutes = require('./routes/auth');
@@ -30,11 +31,17 @@ const aiRoutes = require('./routes/ai');
 const app = express();
 const server = http.createServer(app);
 
+const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
+  .split(',')
+  .map(o => o.trim())
+  .concat(['http://localhost:5173', 'http://127.0.0.1:5173']);
+
 // Socket.io initialization with CORS
 const io = new Server(server, {
   cors: {
-    origin: '*',
-    methods: ['GET', 'POST']
+    origin: allowedOrigins,
+    methods: ['GET', 'POST'],
+    credentials: true
   }
 });
 
@@ -45,9 +52,37 @@ setupSocketIO(io);
 app.use(helmet({
   crossOriginResourcePolicy: false // Allows serving static uploads across origins
 }));
-app.use(cors());
+
+app.use(cors({
+  origin: function (origin, callback) {
+    // Allow requests without Origin header (e.g., server-to-server, same-origin, tests)
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+    return callback(new Error('Origin not allowed by CORS policy'));
+  },
+  credentials: true
+}));
+
+// Lightweight cookie parsing middleware
+app.use((req, res, next) => {
+  req.cookies = req.cookies || {};
+  if (req.headers.cookie) {
+    req.headers.cookie.split(';').forEach(cookie => {
+      const parts = cookie.split('=');
+      if (parts.length >= 2) {
+        req.cookies[parts[0].trim()] = decodeURIComponent(parts.slice(1).join('=').trim());
+      }
+    });
+  }
+  next();
+});
+
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+
+// CSRF protection for cookie-based sessions on state-changing API requests
+app.use('/api', verifyCsrf);
 
 // Static uploads directory
 app.use('/uploads', express.static(path.resolve(__dirname, '../../uploads')));

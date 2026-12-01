@@ -1,6 +1,7 @@
 import React from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
+import { RefreshCw } from 'lucide-react';
 
 // Layouts
 import MainLayout from './layouts/MainLayout';
@@ -17,6 +18,7 @@ import HowItWorksPage from './pages/HowItWorksPage';
 // Auth Pages
 import LoginPage from './pages/auth/LoginPage';
 import RegisterPage from './pages/auth/RegisterPage';
+import VerifyEmailPage from './pages/auth/VerifyEmailPage';
 import ForgotPasswordPage from './pages/auth/ForgotPasswordPage';
 import ResetPasswordPage from './pages/auth/ResetPasswordPage';
 
@@ -53,24 +55,32 @@ import AdminDisputes from './pages/admin/AdminDisputes';
 import AdminTransactions from './pages/admin/AdminTransactions';
 import AdminSettings from './pages/admin/AdminSettings';
 
-// Route Guard Component
+// Route Guard Component with Role-Based Access Control
 function ProtectedRoute({ children, allowedRoles }) {
   const { user, isAuthenticated, loading } = useAuth();
+  const location = useLocation();
 
   if (loading) {
-    return <div className="min-h-screen flex items-center justify-center text-xs text-slate-500">Checking session...</div>;
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#FAF5F2] dark:bg-[#1D0B11] gap-3">
+        <RefreshCw className="w-8 h-8 text-[#A4002B] animate-spin" />
+        <span className="text-xs font-semibold text-[#756A6D] dark:text-[#D5B1A0]">
+          Verifying security session...
+        </span>
+      </div>
+    );
   }
 
   if (!isAuthenticated) {
     // If route is restricted to administrators, send directly to admin portal
     if (allowedRoles && allowedRoles.includes('admin') && !allowedRoles.includes('freelancer') && !allowedRoles.includes('client')) {
-      return <Navigate to="/admin/login" replace />;
+      return <Navigate to="/admin/login" state={{ from: location }} replace />;
     }
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
+  // Cross-role boundary protection
   if (allowedRoles && !allowedRoles.includes(user?.role)) {
-    // Redirect to their respective dashboard
     if (user?.role === 'admin') return <Navigate to="/admin/dashboard" replace />;
     if (user?.role === 'client') return <Navigate to="/client/dashboard" replace />;
     return <Navigate to="/freelancer/dashboard" replace />;
@@ -92,6 +102,7 @@ export default function App() {
         <Route path="/how-it-works" element={<HowItWorksPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/verify-email" element={<VerifyEmailPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
       </Route>
@@ -105,6 +116,7 @@ export default function App() {
           </ProtectedRoute>
         }
       >
+        <Route index element={<Navigate to="dashboard" replace />} />
         <Route path="dashboard" element={<FreelancerDashboard />} />
         <Route path="profile" element={<FreelancerProfile />} />
         <Route path="portfolio" element={<FreelancerPortfolio />} />
@@ -123,11 +135,12 @@ export default function App() {
       <Route
         path="/client"
         element={
-          <ProtectedRoute allowedRoles={['client', 'admin']}>
+          <ProtectedRoute allowedRoles={['client']}>
             <DashboardLayout />
           </ProtectedRoute>
         }
       >
+        <Route index element={<Navigate to="dashboard" replace />} />
         <Route path="dashboard" element={<ClientDashboard />} />
         <Route path="profile" element={<ClientProfile />} />
         <Route path="post-project" element={<PostProjectPage />} />
@@ -155,6 +168,7 @@ export default function App() {
           </ProtectedRoute>
         }
       >
+        <Route index element={<Navigate to="dashboard" replace />} />
         <Route path="dashboard" element={<AdminDashboard />} />
         <Route path="users" element={<AdminUsers />} />
         <Route path="projects" element={<AdminProjects />} />

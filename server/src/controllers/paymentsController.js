@@ -12,6 +12,9 @@ async function createOrder(req, res) {
     const store = db.getStore();
     const contract = store.contracts.find(c => c.id === contract_id);
     if (!contract) return res.status(404).json({ success: false, message: 'Contract not found' });
+    if (contract.client_id !== req.user.id && req.user.role !== 'admin') {
+      return res.status(403).json({ success: false, message: 'Not authorized to initiate payment for this contract.' });
+    }
 
     const orderData = await paymentService.createOrder({
       amount: parseFloat(amount),
@@ -50,6 +53,9 @@ async function verifyPayment(req, res) {
     const store = db.getStore();
     const contract = store.contracts.find(c => c.id === contract_id);
     if (!contract) return res.status(404).json({ success: false, message: 'Contract not found' });
+    if (contract.client_id !== req.user.id && req.user.role !== 'admin') {
+      return res.status(403).json({ success: false, message: 'Not authorized to initiate payment for this contract.' });
+    }
 
     const payAmount = parseFloat(amount || contract.agreed_budget);
     const feeBreakdown = paymentService.calculateFees(payAmount, 5);
@@ -101,6 +107,9 @@ async function simulateDemoPayment(req, res) {
     const store = db.getStore();
     const contract = store.contracts.find(c => c.id === contract_id);
     if (!contract) return res.status(404).json({ success: false, message: 'Contract not found' });
+    if (contract.client_id !== req.user.id && req.user.role !== 'admin') {
+      return res.status(403).json({ success: false, message: 'Not authorized to initiate payment for this contract.' });
+    }
 
     const payAmount = parseFloat(contract.agreed_budget);
     const feeBreakdown = paymentService.calculateFees(payAmount, 5);

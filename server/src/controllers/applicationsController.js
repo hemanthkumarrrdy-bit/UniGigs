@@ -161,7 +161,7 @@ async function updateApplicationStatus(req, res) {
 
     // Freelancer withdrawing own application
     if (status === 'Withdrawn') {
-      if (app.freelancer_id !== req.user.id) {
+      if (req.user.role !== 'freelancer' || app.freelancer_id !== req.user.id) {
         return res.status(403).json({ success: false, message: 'Not authorized to withdraw this application' });
       }
       app.status = 'Withdrawn';
@@ -171,7 +171,11 @@ async function updateApplicationStatus(req, res) {
     }
 
     // Client actions: Shortlist, Reject, Accept
-    if (project.client_id !== req.user.id && req.user.role !== 'admin') {
+    const allowedClientStatuses = ['Shortlisted', 'Rejected', 'Accepted'];
+    if (!allowedClientStatuses.includes(status)) {
+      return res.status(400).json({ success: false, message: 'Invalid application status update.' });
+    }
+    if ((req.user.role !== 'client' && req.user.role !== 'admin') || (project.client_id !== req.user.id && req.user.role !== 'admin')) {
       return res.status(403).json({ success: false, message: 'Not authorized to update this application' });
     }
 

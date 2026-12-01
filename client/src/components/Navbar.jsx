@@ -46,8 +46,8 @@ export default function Navbar() {
     }
   }, [isAuthenticated, setUnreadNotifCount]);
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     navigate('/');
     setUserDropdownOpen(false);
   };
@@ -251,12 +251,12 @@ export default function Navbar() {
                           Dashboard
                         </Link>
                         <Link
-                          to={isFreelancer ? '/freelancer/profile' : '/client/profile'}
+                          to={isAdmin ? '/admin/settings' : (isFreelancer ? '/freelancer/profile' : '/client/profile')}
                           onClick={() => setUserDropdownOpen(false)}
                           className="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700"
                         >
                           <User className="w-4 h-4 text-secondary-500" />
-                          My Profile
+                          {isAdmin ? 'Platform Settings' : 'My Profile'}
                         </Link>
                       </div>
 

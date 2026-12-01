@@ -26,8 +26,8 @@ export default function Sidebar({ isOpen, onClose }) {
   const { user, isFreelancer, isClient, isAdmin, logout } = useAuth();
   const navigate = useNavigate();
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     navigate('/');
   };
 

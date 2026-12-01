@@ -7,9 +7,14 @@ async function migrate() {
   await db.initDb();
 
   if (db.isUsingPg()) {
-    const migrationSql = fs.readFileSync(path.resolve(__dirname, '../../../database/migrations/001_create_tables.sql'), 'utf8');
-    await db.query(migrationSql);
-    console.log('✅ PostgreSQL Schema migrations applied successfully!');
+    const migrationsDir = path.resolve(__dirname, '../../../database/migrations');
+    const files = fs.readdirSync(migrationsDir).filter(f => f.endsWith('.sql')).sort();
+    for (const file of files) {
+      console.log(`  Applying migration: ${file}...`);
+      const migrationSql = fs.readFileSync(path.join(migrationsDir, file), 'utf8');
+      await db.query(migrationSql);
+    }
+    console.log('✅ All PostgreSQL Schema migrations applied successfully!');
   } else {
     console.log('ℹ️  PostgreSQL not connected. Local relational schema is initialized in JSON/Memory store.');
   }

@@ -16,8 +16,6 @@ async function getClientById(req, res) {
       client: {
         id: user.id,
         full_name: user.full_name,
-        email: user.email,
-        phone: user.phone,
         avatar_url: user.avatar_url,
         is_verified: user.is_verified,
         created_at: user.created_at,

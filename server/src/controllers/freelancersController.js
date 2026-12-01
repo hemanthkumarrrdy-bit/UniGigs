@@ -47,10 +47,9 @@ function enrichFreelancer(profile, store) {
     user: {
       id: user.id,
       full_name: user.full_name,
-      email: user.email,
       avatar_url: user.avatar_url,
-      phone: user.phone,
       is_verified: user.is_verified,
+      status: user.status,
       created_at: user.created_at
     },
     skills,

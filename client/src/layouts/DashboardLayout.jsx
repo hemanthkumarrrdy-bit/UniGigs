@@ -43,12 +43,14 @@ export default function DashboardLayout() {
               {darkMode ? <Sun className="w-5 h-5 text-[#D69A32]" /> : <Moon className="w-5 h-5" />}
             </button>
 
-            <Link
-              to={user?.role === 'freelancer' ? '/freelancer/notifications' : '/client/notifications'}
-              className="p-2 rounded-lg text-[#756A6D] hover:text-[#292126] dark:text-[#D5B1A0] dark:hover:text-white hover:bg-[#FAF5F2] dark:hover:bg-[#1D0B11] transition-colors"
-            >
-              <Bell className="w-5 h-5" />
-            </Link>
+            {user?.role !== 'admin' && (
+              <Link
+                to={user?.role === 'freelancer' ? '/freelancer/notifications' : '/client/notifications'}
+                className="p-2 rounded-lg text-[#756A6D] hover:text-[#292126] dark:text-[#D5B1A0] dark:hover:text-white hover:bg-[#FAF5F2] dark:hover:bg-[#1D0B11] transition-colors"
+              >
+                <Bell className="w-5 h-5" />
+              </Link>
+            )}
 
             <div className="h-6 w-px bg-[#E8DAD5] dark:bg-[#450014] hidden sm:block" />
 

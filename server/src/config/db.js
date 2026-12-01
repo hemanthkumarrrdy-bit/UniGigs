@@ -48,7 +48,10 @@ let inMemoryStore = {
   reports: [],
   verification_documents: [],
   platform_settings: [],
-  audit_logs: []
+  audit_logs: [],
+  email_verification_tokens: [],
+  password_reset_tokens: [],
+  refresh_sessions: []
 };
 
 // Load persisted data if exists
@@ -244,10 +247,32 @@ function executeStoreQuery(sql, params) {
   return { rows: [], rowCount: 0 };
 }
 
+async function withTransaction(callback) {
+  if (usePg && pool) {
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      const result = await callback(client);
+      await client.query('COMMIT');
+      return result;
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+  // Embedded store fallback: execute synchronously and persist on completion
+  const result = await callback(null);
+  saveLocalStore();
+  return result;
+}
+
 module.exports = {
   query,
   initDb,
   isUsingPg: () => usePg,
   getStore: () => inMemoryStore,
-  saveLocalStore
+  saveLocalStore,
+  withTransaction
 };

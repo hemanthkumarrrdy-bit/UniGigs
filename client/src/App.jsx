@@ -6,6 +6,7 @@ import { RefreshCw } from 'lucide-react';
 // Layouts
 import MainLayout from './layouts/MainLayout';
 import DashboardLayout from './layouts/DashboardLayout';
+import AuthLayout from './layouts/AuthLayout';
 
 // Public Pages
 import LandingPage from './pages/LandingPage';
@@ -100,6 +101,10 @@ export default function App() {
         <Route path="/freelancers" element={<FreelancersPage />} />
         <Route path="/freelancers/:id" element={<FreelancerProfilePage />} />
         <Route path="/how-it-works" element={<HowItWorksPage />} />
+      </Route>
+
+      {/* Distraction-Free Authentication Pages */}
+      <Route element={<AuthLayout />}>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/verify-email" element={<VerifyEmailPage />} />

@@ -278,19 +278,19 @@ export default function Navbar() {
               <div className="flex items-center gap-2">
                 <Link
                   to="/login"
-                  className="px-3 py-1.5 rounded-lg text-sm font-medium text-[#292126] dark:text-[#FAF5F2] hover:text-[#A4002B] hover:bg-[#FAF5F2] dark:hover:bg-[#1D0B11] transition-colors"
+                  className="px-3.5 py-2 rounded-xl text-sm font-medium text-[#292126] dark:text-[#FAF5F2] hover:text-[#A4002B] hover:bg-[#FAF5F2] dark:hover:bg-[#1D0B11] transition-colors"
                 >
                   Log In
                 </Link>
                 <Link
                   to="/register"
-                  className="px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-[#A4002B] hover:bg-[#450014] text-white shadow-sm shadow-[#A4002B]/20 transition-all hover:scale-[1.02]"
+                  className="px-4 py-2 rounded-xl text-sm font-semibold bg-[#A4002B] hover:bg-[#450014] text-white shadow-sm shadow-[#A4002B]/20 transition-all"
                 >
                   Sign Up
                 </Link>
                 <Link
-                  to="/login?role=client"
-                  className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#A4002B] hover:bg-[#450014] text-white shadow-sm transition-colors"
+                  to="/register?role=client"
+                  className="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#D5B1A0] hover:bg-[#E9D3C9] text-[#450014] transition-colors"
                 >
                   Post a Project
                 </Link>

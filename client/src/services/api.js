@@ -499,6 +499,7 @@ async function handleGet(url) {
         success: true,
         payments: (payments || []).map((p) => ({
           ...p,
+          razorpay_order_id: p.razorpay_order_id || p.reference_id || '',
           project_title: cMap[p.contract_id]?.title || 'Freelance Contract',
           client_name: userMap[p.client_id]?.full_name || 'Client',
           freelancer_name: userMap[p.freelancer_id]?.full_name || 'Freelancer'
@@ -701,7 +702,28 @@ async function handleGet(url) {
 
   if (path === '/admin/transactions') {
     const { data: payments } = await insforge.database.from('payments').select('*').order('created_at', { ascending: false });
-    return { data: { success: true, transactions: payments || [] } };
+    const rows = payments || [];
+    const userIds = rows.flatMap((p) => [p.client_id, p.freelancer_id]);
+    const cIds = [...new Set(rows.map((p) => p.contract_id).filter(Boolean))];
+    const [userMap, { data: contracts }] = await Promise.all([
+      getProfileMap(userIds),
+      cIds.length ? insforge.database.from('contracts').select('id, title').in('id', cIds) : Promise.resolve({ data: [] })
+    ]);
+    const cMap = {};
+    (contracts || []).forEach((c) => { cMap[c.id] = c; });
+
+    return {
+      data: {
+        success: true,
+        transactions: rows.map((p) => ({
+          ...p,
+          razorpay_order_id: p.razorpay_order_id || p.reference_id || '',
+          contract_title: cMap[p.contract_id]?.title || 'Contract',
+          client_name: userMap[p.client_id]?.full_name || 'Client',
+          freelancer_name: userMap[p.freelancer_id]?.full_name || 'Freelancer'
+        }))
+      }
+    };
   }
 
   if (path === '/admin/settings') {
@@ -945,7 +967,90 @@ async function handlePost(url, body = {}) {
     return { data: { success: true, review: data } };
   }
 
-  // Payments Demo / Escrow Simulation
+  // Razorpay Test Mode Checkout Order & Verification
+  if (url === '/payments/razorpay/create-order') {
+    const uid = await requireAuthUserId();
+    const { contract_id } = body;
+    const { data: contract } = await insforge.database.from('contracts').select('*').eq('id', contract_id).single();
+    if (!contract) throw makeApiError('Contract not found', 404);
+    if (contract.client_id !== uid) throw makeApiError('Only the contract client can fund escrow', 403);
+    if (contract.payment_status !== 'Unfunded') {
+      throw makeApiError(`Contract escrow is already ${contract.payment_status}.`, 400);
+    }
+
+    const [{ data: authRes }, { data: profile }] = await Promise.all([
+      insforge.auth.getCurrentUser(),
+      insforge.database.from('profiles').select('full_name, phone').eq('id', uid).maybeSingle()
+    ]);
+
+    const amountPaise = Math.max(100, Math.round(Number(contract.agreed_budget) * 100));
+    const { data, error } = await insforge.payments.razorpay.createOrder('test', {
+      amount: amountPaise,
+      currency: 'INR',
+      subject: { type: 'user', id: uid },
+      customerName: profile?.full_name || authRes?.user?.profile?.name || null,
+      customerEmail: authRes?.user?.email || null,
+      customerContact: profile?.phone || null,
+      description: `UniGigs Escrow: ${contract.title}`.slice(0, 250),
+      notes: {
+        contract_id: String(contract.id),
+        project_id: String(contract.project_id)
+      }
+    });
+
+    if (error) {
+      const rawMsg = error.message || 'Failed to create Razorpay order';
+      const needsKeys = /unconfigured|not configured|unavailable/i.test(rawMsg);
+      throw makeApiError(
+        needsKeys
+          ? 'Razorpay Test Mode keys are not configured on InsForge yet. Add your Test Key ID & Secret in InsForge Dashboard or via CLI (`payments razorpay config set --environment test`).'
+          : rawMsg,
+        400
+      );
+    }
+
+    return {
+      data: {
+        success: true,
+        order: data,
+        checkoutOptions: data.checkoutOptions
+      }
+    };
+  }
+
+  if (url === '/payments/razorpay/verify') {
+    const { contract_id, orderId, paymentId, signature } = body;
+    const { error: verifyErr } = await insforge.payments.razorpay.verifyOrder('test', {
+      orderId,
+      paymentId,
+      signature
+    });
+
+    if (verifyErr) {
+      throw makeApiError(verifyErr.message || 'Razorpay payment verification failed', 400);
+    }
+
+    const { data: pay, error: rpcErr } = await insforge.database.rpc('record_verified_razorpay_payment', {
+      p_contract_id: contract_id,
+      p_order_id: orderId,
+      p_payment_id: paymentId,
+      p_environment: 'test'
+    });
+
+    if (rpcErr) {
+      throw makeApiError(rpcErr.message || 'Could not record verified Razorpay payment', 400);
+    }
+
+    return {
+      data: {
+        success: true,
+        message: 'Razorpay payment verified and escrow funded!',
+        payment: pay
+      }
+    };
+  }
+
+  // Payments Demo / Escrow Simulation (legacy fallback)
   if (url === '/payments/simulate-demo-pay') {
     const { contract_id } = body;
     const { data: contract } = await insforge.database.from('contracts').select('*').eq('id', contract_id).single();

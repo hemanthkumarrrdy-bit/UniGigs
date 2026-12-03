@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import api from '../../services/api';
+import { openRazorpayEscrowCheckout } from '../../utils/razorpayCheckout';
 import {
-  DollarSign,
-  TrendingUp,
   ShieldCheck,
   Receipt,
   CreditCard,
   CheckCircle2,
-  AlertCircle
+  AlertCircle,
+  Loader2
 } from 'lucide-react';
 
 export default function ClientPayments() {
@@ -21,8 +21,9 @@ export default function ClientPayments() {
   const [contracts, setContracts] = useState([]);
   const [selectedContractId, setSelectedContractId] = useState('');
   const [loading, setLoading] = useState(true);
-  const [simulating, setSimulating] = useState(false);
-  const [simulationSuccess, setSimulationSuccess] = useState('');
+  const [processingPay, setProcessingPay] = useState(false);
+  const [paymentSuccess, setPaymentSuccess] = useState('');
+  const [paymentError, setPaymentError] = useState('');
 
   const loadPaymentData = () => {
     setLoading(true);
@@ -35,8 +36,10 @@ export default function ClientPayments() {
       setPayments(histRes.data.payments || []);
       const clist = contRes.data.contracts || [];
       setContracts(clist);
-      if (clist.length > 0 && !selectedContractId) {
-        setSelectedContractId(clist[0].id);
+      const unfunded = clist.filter((c) => c.payment_status === 'Unfunded');
+      const preferred = unfunded[0] || clist[0];
+      if (preferred && (!selectedContractId || !clist.some((c) => c.id === selectedContractId))) {
+        setSelectedContractId(preferred.id);
       }
       setLoading(false);
     });
@@ -46,24 +49,30 @@ export default function ClientPayments() {
     loadPaymentData();
   }, []);
 
-  // Razorpay Test Mode Demo Simulation
-  const handleSimulatePayment = async () => {
-    if (!selectedContractId) return;
-    setSimulating(true);
-    try {
-      const res = await api.post('/payments/simulate-demo-pay', {
-        contract_id: selectedContractId
-      });
-      if (res.data.success) {
-        setSimulationSuccess('Razorpay Test Mode Payment Captured! Escrow status: Funded.');
+  const selectedContract = contracts.find((c) => c.id === selectedContractId);
+
+  const handleRazorpayPayment = async () => {
+    if (!selectedContractId || processingPay) return;
+    setPaymentError('');
+    setPaymentSuccess('');
+    setProcessingPay(true);
+
+    await openRazorpayEscrowCheckout({
+      contractId: selectedContractId,
+      onSuccess: () => {
+        setProcessingPay(false);
+        setPaymentSuccess('Razorpay Test Mode payment verified! Escrow status is now Funded.');
         loadPaymentData();
-        setTimeout(() => setSimulationSuccess(''), 4000);
+        setTimeout(() => setPaymentSuccess(''), 5000);
+      },
+      onError: (msg) => {
+        setProcessingPay(false);
+        setPaymentError(msg);
+      },
+      onDismiss: () => {
+        setProcessingPay(false);
       }
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setSimulating(false);
-    }
+    });
   };
 
   return (
@@ -75,38 +84,53 @@ export default function ClientPayments() {
             Payments & Escrow Management
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Integrated with Razorpay Test Mode. Track project payments, escrow allocations, and transaction receipts.
+            Powered by Razorpay Test Mode Checkout. Track project escrow deposits, UPI/card orders, and invoices.
           </p>
         </div>
 
         {contracts.length > 0 && (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <select
               value={selectedContractId}
-              onChange={(e) => setSelectedContractId(e.target.value)}
-              className="px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white"
+              onChange={(e) => {
+                setSelectedContractId(e.target.value);
+                setPaymentError('');
+              }}
+              className="px-3 py-2 bg-white dark:bg-slate-800 border border-[#E8DAD5] dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white"
             >
               {contracts.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {c.title} (${c.agreed_budget})
+                  {c.title} (${c.agreed_budget}) — {c.payment_status}
                 </option>
               ))}
             </select>
             <button
-              onClick={handleSimulatePayment}
-              disabled={simulating}
-              className="px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-bold text-xs shadow-md shadow-primary-500/20 whitespace-nowrap"
+              onClick={handleRazorpayPayment}
+              disabled={processingPay || selectedContract?.payment_status !== 'Unfunded'}
+              className="px-4 py-2 rounded-xl bg-[#A4002B] hover:bg-[#450014] disabled:opacity-50 text-white font-bold text-xs shadow-sm transition-colors flex items-center gap-2 whitespace-nowrap cursor-pointer"
             >
-              {simulating ? 'Processing...' : 'Simulate Razorpay Test Pay'}
+              {processingPay ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CreditCard className="w-3.5 h-3.5" />}
+              {processingPay
+                ? 'Opening Razorpay...'
+                : selectedContract?.payment_status === 'Unfunded'
+                ? 'Fund Escrow with Razorpay'
+                : `Escrow ${selectedContract?.payment_status || 'Funded'}`}
             </button>
           </div>
         )}
       </div>
 
-      {simulationSuccess && (
-        <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs flex items-center gap-2 animate-in fade-in">
-          <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" />
-          {simulationSuccess}
+      {paymentSuccess && (
+        <div className="p-4 rounded-2xl bg-[#258451]/10 border border-[#258451]/30 text-[#258451] text-xs flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
+          <span>{paymentSuccess}</span>
+        </div>
+      )}
+
+      {paymentError && (
+        <div className="p-4 rounded-2xl bg-[#C62828]/10 border border-[#C62828]/25 text-[#C62828] text-xs flex items-start gap-2">
+          <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+          <span>{paymentError}</span>
         </div>
       )}
 

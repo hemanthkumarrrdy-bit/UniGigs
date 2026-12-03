@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import api from '../../services/api';
+import { openRazorpayEscrowCheckout } from '../../utils/razorpayCheckout';
 import {
   Briefcase,
   ShieldCheck,
   CheckCircle2,
   Clock,
   DollarSign,
+  CreditCard,
   ArrowLeft,
   FileCheck,
   ExternalLink,
@@ -35,6 +37,8 @@ export default function ClientContractDetail() {
   const [reviewSubmitting, setReviewSubmitting] = useState(false);
 
   const [actionSuccess, setActionSuccess] = useState('');
+  const [actionError, setActionError] = useState('');
+  const [fundingEscrow, setFundingEscrow] = useState(false);
 
   const loadContract = () => {
     setLoading(true);
@@ -86,6 +90,29 @@ export default function ClientContractDetail() {
     } catch (err) {
       console.error(err);
     }
+  };
+
+  const handleFundEscrow = async () => {
+    if (fundingEscrow) return;
+    setActionError('');
+    setActionSuccess('');
+    setFundingEscrow(true);
+
+    await openRazorpayEscrowCheckout({
+      contractId: id,
+      onSuccess: () => {
+        setFundingEscrow(false);
+        setActionSuccess('Razorpay Test Mode payment verified! Contract escrow is now Funded.');
+        loadContract();
+      },
+      onError: (msg) => {
+        setFundingEscrow(false);
+        setActionError(msg);
+      },
+      onDismiss: () => {
+        setFundingEscrow(false);
+      }
+    });
   };
 
   const handleCompleteContract = async () => {
@@ -162,6 +189,13 @@ export default function ClientContractDetail() {
         </div>
       )}
 
+      {actionError && (
+        <div className="p-4 rounded-2xl bg-[#C62828]/10 border border-[#C62828]/25 text-[#C62828] text-xs flex items-start gap-2">
+          <AlertTriangle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+          <span>{actionError}</span>
+        </div>
+      )}
+
       {/* Contract Header */}
       <div className="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -182,13 +216,25 @@ export default function ClientContractDetail() {
           </div>
 
           {contract.status !== 'Completed' ? (
-            <button
-              onClick={handleCompleteContract}
-              className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-500/20 flex items-center gap-2 whitespace-nowrap"
-            >
-              <CheckCircle2 className="w-4 h-4" />
-              Approve Project & Release Escrow Payment
-            </button>
+            <div className="flex flex-wrap items-center gap-2.5">
+              {contract.payment_status === 'Unfunded' && (
+                <button
+                  onClick={handleFundEscrow}
+                  disabled={fundingEscrow}
+                  className="px-5 py-2.5 rounded-xl bg-[#A4002B] hover:bg-[#450014] disabled:opacity-60 text-white font-bold text-xs shadow-sm flex items-center gap-2 whitespace-nowrap cursor-pointer"
+                >
+                  {fundingEscrow ? <Loader2 className="w-4 h-4 animate-spin" /> : <CreditCard className="w-4 h-4" />}
+                  {fundingEscrow ? 'Opening Razorpay...' : 'Fund Escrow via Razorpay'}
+                </button>
+              )}
+              <button
+                onClick={handleCompleteContract}
+                className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-500/20 flex items-center gap-2 whitespace-nowrap cursor-pointer"
+              >
+                <CheckCircle2 className="w-4 h-4" />
+                Approve Project & Release Escrow Payment
+              </button>
+            </div>
           ) : (
             <button
               onClick={() => setReviewModalOpen(true)}

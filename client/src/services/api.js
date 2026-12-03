@@ -163,7 +163,8 @@ async function handleGet(url) {
   // Auth Me
   if (path === '/auth/me') {
     const uid = await requireAuthUserId();
-    const { data: profile } = await insforge.database.from('profiles').select('*').eq('id', uid).single();
+    const { data: profile } = await insforge.database.from('profiles').select('*').eq('id', uid).maybeSingle();
+    if (!profile) throw makeApiError('User profile not initialized yet', 404);
     let roleProfile = {};
     if (profile.role === 'freelancer') {
       const { data: fp } = await insforge.database
@@ -616,33 +617,49 @@ async function handleGet(url) {
     const mySkillIds = new Set((fp?.freelancer_skills || []).map((fs) => fs.skill_id));
     const enriched = await enrichProjects(openProjs || []);
     const scored = enriched.map((p) => {
-      const overlap = p.skills.filter((s) => mySkillIds.has(s.id)).length;
-      return { ...p, matchScore: Math.min(98, 65 + overlap * 12) };
+      const matchedSkills = p.skills.filter((s) => mySkillIds.has(s.id));
+      const score = Math.min(98, 65 + matchedSkills.length * 12);
+      const matchReasons = matchedSkills.length
+        ? [`Matches ${matchedSkills.length} of your listed skill(s): ${matchedSkills.map((s) => s.name).slice(0, 3).join(', ')}`]
+        : ['Fits emerging student talent & entry deliverables'];
+      return { ...p, matchScore: score, matchPercentage: score, matchReasons };
     }).sort((a, b) => b.matchScore - a.matchScore);
     return { data: { success: true, recommendations: scored.slice(0, 6) } };
   }
 
   if (path === '/ai/profile-improvements' || path === '/ai/improve-resume') {
     const uid = await requireAuthUserId();
-    const { data: fp } = await insforge.database
-      .from('freelancer_profiles')
-      .select('*, freelancer_skills(skill_id)')
-      .eq('user_id', uid)
-      .maybeSingle();
+    const [{ data: userProf }, { data: fp }] = await Promise.all([
+      insforge.database.from('profiles').select('full_name').eq('id', uid).maybeSingle(),
+      insforge.database.from('freelancer_profiles').select('*, freelancer_skills(skill_id, skills(name))').eq('user_id', uid).maybeSingle()
+    ]);
 
+    const skillNames = (fp?.freelancer_skills || []).map((fs) => fs.skills?.name).filter(Boolean);
     const suggestions = [];
     if (!fp?.headline) suggestions.push('Add a clear specialization headline highlighting your primary stack.');
     if (!fp?.about_me || fp.about_me.length < 60) suggestions.push('Expand your bio with measurable coursework or project outcomes.');
     if (!fp?.resume_url) suggestions.push('Upload your latest PDF resume to boost client trust.');
     if (!fp?.github_url && !fp?.website_url) suggestions.push('Link your GitHub, Behance, or portfolio website.');
-    if (!(fp?.freelancer_skills || []).length) suggestions.push('Select at least 3 verified skills to improve gig matching.');
+    if (!skillNames.length) suggestions.push('Select at least 3 verified skills to improve gig matching.');
+
+    const completionPercentage = fp?.profile_completion_percentage ?? 50;
+    const topSkills = skillNames.length ? skillNames.slice(0, 3).join(', ') : 'Full-Stack Web & UI Engineering';
+    const degreeLabel = fp?.degree || 'University Student';
+    const collegeLabel = fp?.college || 'Campus Innovator';
 
     return {
       data: {
         success: true,
         evaluation: {
-          score: fp?.profile_completion_percentage || 50,
+          completionPercentage,
+          score: completionPercentage,
+          recommendations: suggestions,
           suggestions
+        },
+        improvements: {
+          suggestedHeadline: `${topSkills} Specialist | ${degreeLabel} @ ${collegeLabel}`,
+          optimizedAboutMe: `Motivated ${degreeLabel} at ${collegeLabel} focused on ${topSkills}. ${userProf?.full_name || 'I'} deliver clean, milestone-driven work with clear communication, tested deliverables, and fast iteration cycles.`,
+          tips: suggestions
         },
         tips: suggestions
       }

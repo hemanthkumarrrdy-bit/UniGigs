@@ -35,7 +35,6 @@ export default function LandingPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
   const [featuredProjects, setFeaturedProjects] = useState([]);
-  const [topFreelancers, setTopFreelancers] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -45,11 +44,9 @@ export default function LandingPage() {
   useEffect(() => {
     Promise.all([
       api.get('/projects/featured').catch(() => ({ data: { projects: [] } })),
-      api.get('/freelancers/top-rated').catch(() => ({ data: { freelancers: [] } })),
       api.get('/categories').catch(() => ({ data: { categories: [] } }))
-    ]).then(([projRes, freeRes, catRes]) => {
+    ]).then(([projRes, catRes]) => {
       setFeaturedProjects(projRes.data.projects || []);
-      setTopFreelancers(freeRes.data.freelancers || []);
       setCategories(catRes.data.categories || []);
       setLoading(false);
     });
@@ -303,77 +300,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 4. TOP-RATED STUDENT FREELANCERS */}
-      <section className="bg-[#FAF5F2] dark:bg-[#1D0B11] py-16 border-y border-[#E8DAD5] dark:border-[#450014] transition-colors">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E9D3C9]/40 text-[#A4002B] text-xs font-semibold mb-2">
-              <Award className="w-3.5 h-3.5" />
-              Verified Student Profiles
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#292126] dark:text-white">
-              Meet Top-Rated University Talent
-            </h2>
-            <p className="text-[#756A6D] dark:text-[#D5B1A0] text-sm mt-2">
-              Verified university students and emerging professionals delivering exceptional work
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {topFreelancers.map((freelancer) => (
-              <div
-                key={freelancer.id}
-                className="bg-white dark:bg-[#30121B] rounded-2xl border border-[#E8DAD5] dark:border-[#450014] p-6 flex flex-col items-center text-center hover:shadow-xl hover:border-[#D5B1A0] transition-all"
-              >
-                <div className="relative">
-                  <img
-                    src={freelancer.user?.avatar_url || 'https://api.dicebear.com/7.x/initials/svg?seed=Freelancer'}
-                    alt={freelancer.user?.full_name}
-                    className="w-20 h-20 rounded-full object-cover ring-4 ring-[#A4002B]/20"
-                  />
-                  <span className="absolute bottom-0 right-0 p-1 bg-[#258451] rounded-full text-white ring-2 ring-white dark:ring-[#30121B]">
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                  </span>
-                </div>
-
-                <h3 className="font-bold text-[#292126] dark:text-white text-base mt-4">
-                  {freelancer.user?.full_name}
-                </h3>
-
-                <p className="text-xs text-[#A4002B] dark:text-[#D5B1A0] font-medium flex items-center gap-1 mt-1">
-                  <GraduationCap className="w-3.5 h-3.5" />
-                  {freelancer.college ? freelancer.college.split(',')[0] : 'University Student'}
-                </p>
-
-                <p className="text-xs text-[#756A6D] dark:text-[#FAF5F2]/80 mt-2 line-clamp-2">
-                  {freelancer.headline}
-                </p>
-
-                {/* Rating & Stats */}
-                <div className="flex items-center gap-3 my-4 text-xs">
-                  <span className="flex items-center gap-1 font-bold text-[#D69A32]">
-                    <Star className="w-4 h-4 fill-[#D69A32]" />
-                    {freelancer.average_rating || 5.0}
-                  </span>
-                  <span className="text-[#E8DAD5] dark:text-[#450014]">•</span>
-                  <span className="text-[#756A6D] dark:text-[#D5B1A0] font-medium">
-                    {freelancer.completed_projects_count} completed
-                  </span>
-                </div>
-
-                <Link
-                  to={`/freelancers/${freelancer.user_id}`}
-                  className="w-full py-2.5 rounded-xl border border-[#A4002B] hover:bg-[#A4002B] hover:text-white text-[#A4002B] text-xs font-semibold transition-all shadow-sm"
-                >
-                  View Profile & Portfolio
-                </Link>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 5. HOW UNIGIGS WORKS */}
+      {/* 4. HOW UNIGIGS WORKS */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-16">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF5F2] dark:bg-[#1D0B11] text-[#A4002B] dark:text-[#D5B1A0] text-xs font-semibold mb-2 border border-[#E8DAD5] dark:border-[#450014]">
@@ -415,67 +342,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 6. TESTIMONIALS SECTION */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="p-8 sm:p-12 rounded-3xl bg-[#FAF5F2] dark:bg-[#1D0B11] border border-[#E8DAD5] dark:border-[#450014]">
-          <div className="text-center max-w-2xl mx-auto mb-10">
-            <span className="px-3 py-1 rounded-full bg-[#D5B1A0]/30 text-[#A4002B] text-xs font-semibold tracking-wide uppercase border border-[#E8DAD5] dark:border-[#450014]">
-              Client & Student Voices
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#292126] dark:text-white mt-2">
-              Loved by Students and Fast-Growing Startups
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[
-              {
-                quote: "UniGigs let me fund my senior tuition entirely by taking on React and Tailwind freelance projects between classes. The escrow security is unbeatable.",
-                author: "Rohan V.",
-                role: "Computer Science Senior",
-                university: "Georgia Tech",
-                rating: 5,
-              },
-              {
-                quote: "We hired two Stanford design students to rebuild our mobile app UX. The delivery speed was incredible and the student-friendly platform fee made it a no-brainer.",
-                author: "Sarah Jenkins",
-                role: "Founder & CTO",
-                university: "CloudScale Inc.",
-                rating: 5,
-              },
-              {
-                quote: "I created my portfolio on UniGigs with real coursework and got hired within 3 days. Clients actually value college knowledge here.",
-                author: "Amina K.",
-                role: "Data Science Student",
-                university: "UT Austin",
-                rating: 5,
-              }
-            ].map((t, idx) => (
-              <div
-                key={idx}
-                className="p-6 rounded-2xl bg-white dark:bg-[#30121B] border border-[#E8DAD5] dark:border-[#450014] shadow-sm flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center gap-1 text-[#A4002B] mb-3">
-                    {[...Array(t.rating)].map((_, i) => (
-                      <Star key={i} className="w-4 h-4 fill-[#A4002B]" />
-                    ))}
-                  </div>
-                  <p className="text-xs sm:text-sm text-[#292126] dark:text-[#FAF5F2] leading-relaxed italic">
-                    "{t.quote}"
-                  </p>
-                </div>
-                <div className="pt-4 mt-4 border-t border-[#E8DAD5] dark:border-[#450014]">
-                  <p className="font-bold text-[#A4002B] text-sm">{t.author}</p>
-                  <p className="text-[11px] text-[#756A6D] dark:text-[#D5B1A0]">{t.role} • {t.university}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 7. BENEFITS FOR STUDENTS & BUSINESSES */}
+      {/* 5. BENEFITS FOR STUDENTS & BUSINESSES */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           

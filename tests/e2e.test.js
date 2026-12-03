@@ -255,20 +255,27 @@ async function runTests() {
     assert(meAfterLogout.status === 401, 'Protected endpoint must return 401 after logout');
     console.log('   ✅ Login security, password reset, cookie rotation, CSRF protection & logout passed');
 
-    // 5. Seeded Freelancer, Client & Admin Auth + Cross-Role RBAC Isolation
+    // 5. Freelancer, Client & Admin Auth + Cross-Role RBAC Isolation
     console.log('5️⃣ Testing Role Isolation & Full Marketplace Workflow via HttpOnly Cookies...');
     const freeLogin = await freeClient.post(`${BASE_URL}/auth/login`, {
-      email: 'freelancer@unigigs.com',
-      password: 'Password@123'
+      email: newFreeEmail,
+      password: 'NewStrongPass456'
     });
-    assert(freeLogin.status === 200, 'Demo freelancer login failed');
+    assert(freeLogin.status === 200, 'Verified freelancer login failed');
     const freeUserId = freeLogin.data.user.id;
 
+    // Verify client email from Section 3 registration
+    const clientVerifyMail = sentEmails.find(m => m.to === newClientEmail);
+    assert(clientVerifyMail, 'Client verification email missing');
+    const clientVerifyToken = clientVerifyMail.actionUrl.match(/token=([^&]+)/)[1];
+    const clientVerifyRes = await anonClient.post(`${BASE_URL}/auth/verify-email`, { token: clientVerifyToken });
+    assert(clientVerifyRes.status === 200, 'Client email verification failed');
+
     const clientLogin = await clientApi.post(`${BASE_URL}/auth/login`, {
-      email: 'client@unigigs.com',
-      password: 'Password@123'
+      email: newClientEmail,
+      password: 'StrongPass123'
     });
-    assert(clientLogin.status === 200, 'Demo client login failed');
+    assert(clientLogin.status === 200, 'Verified client login failed');
 
     // Public login for admin rejected (403)
     const adminPublicLogin = await anonClient.post(`${BASE_URL}/auth/login`, {

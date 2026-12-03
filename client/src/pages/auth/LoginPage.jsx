@@ -4,7 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { Lock, Mail, Eye, EyeOff, RefreshCw, AlertCircle, ArrowRight } from 'lucide-react';
 
 export default function LoginPage() {
-  const { login, isAuthenticated, user, loading: authLoading } = useAuth();
+  const { login, loginWithOAuth, isAuthenticated, user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
@@ -55,7 +55,7 @@ export default function LoginPage() {
       if (loggedInUser.role === 'client') navigate('/client/dashboard', { replace: true });
       else navigate('/freelancer/dashboard', { replace: true });
     } catch (err) {
-      if (err.response?.data?.code === 'EMAIL_NOT_VERIFIED') {
+      if (err.code === 'EMAIL_NOT_VERIFIED' || err.response?.data?.code === 'EMAIL_NOT_VERIFIED') {
         setUnverifiedEmail(email.trim());
       }
       setError(
@@ -176,6 +176,35 @@ export default function LoginPage() {
           {loading ? 'Signing in...' : 'Sign In'}
         </button>
       </form>
+
+      {/* OAuth Sign In */}
+      <div className="space-y-3">
+        <div className="relative flex items-center">
+          <div className="flex-grow border-t border-[#E8DAD5] dark:border-[#450014]" />
+          <span className="px-3 text-[11px] font-medium uppercase tracking-wider text-[#756A6D] dark:text-[#D5B1A0]">
+            Or continue with
+          </span>
+          <div className="flex-grow border-t border-[#E8DAD5] dark:border-[#450014]" />
+        </div>
+        <div className="grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() => loginWithOAuth('google')}
+            className="py-2 px-3 rounded-xl border border-[#E8DAD5] dark:border-[#450014] bg-[#FAF5F2]/60 dark:bg-[#1D0B11] hover:bg-[#E9D3C9]/50 dark:hover:bg-[#450014]/60 text-xs font-semibold text-[#292126] dark:text-white transition-colors cursor-pointer disabled:opacity-60"
+          >
+            Google
+          </button>
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() => loginWithOAuth('github')}
+            className="py-2 px-3 rounded-xl border border-[#E8DAD5] dark:border-[#450014] bg-[#FAF5F2]/60 dark:bg-[#1D0B11] hover:bg-[#E9D3C9]/50 dark:hover:bg-[#450014]/60 text-xs font-semibold text-[#292126] dark:text-white transition-colors cursor-pointer disabled:opacity-60"
+          >
+            GitHub
+          </button>
+        </div>
+      </div>
 
       {/* Footer Link */}
       <div className="pt-4 border-t border-[#E8DAD5] dark:border-[#450014] text-center">

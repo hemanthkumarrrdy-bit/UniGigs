@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { Mail, CheckCircle2, ArrowLeft, RefreshCw, AlertCircle, Info } from 'lucide-react';
+import { Mail, CheckCircle2, ArrowLeft, ArrowRight, RefreshCw, AlertCircle } from 'lucide-react';
 
 export default function ForgotPasswordPage() {
   const { forgotPassword } = useAuth();
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [deliveryInfo, setDeliveryInfo] = useState({ emailSent: false, mode: '', message: '' });
+  const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
   const handleSubmit = async (e) => {
@@ -22,11 +22,10 @@ export default function ForgotPasswordPage() {
       const res = await forgotPassword(email.trim());
       if (res.success) {
         setSubmitted(true);
-        setDeliveryInfo({
-          emailSent: Boolean(res.emailSent),
-          mode: res.emailDeliveryMode || '',
-          message: res.message || ''
-        });
+        setMessage(
+          res.message ||
+          `If an account exists for ${email.trim()}, a 6-digit password reset code has been sent.`
+        );
       }
     } catch (err) {
       setError(
@@ -41,13 +40,12 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="w-full max-w-md bg-white dark:bg-[#30121B] p-7 sm:p-9 rounded-2xl border border-[#E8DAD5] dark:border-[#450014] shadow-lg shadow-[#450014]/5 space-y-6">
-
       <div className="space-y-1.5">
         <h1 className="text-2xl font-bold tracking-tight text-[#292126] dark:text-white">
           Reset your password
         </h1>
         <p className="text-sm text-[#756A6D] dark:text-[#D5B1A0]">
-          Enter your email address and we'll send instructions to reset your password.
+          Enter your email address and we'll send a 6-digit code to reset your password.
         </p>
       </div>
 
@@ -60,28 +58,28 @@ export default function ForgotPasswordPage() {
 
       {submitted ? (
         <div className="space-y-5 py-2 text-center">
-          {deliveryInfo.mode === 'not_configured' ? (
-            <div className="p-4 rounded-xl bg-[#FAF5F2] dark:bg-[#1D0B11] border border-[#D5B1A0]/60 dark:border-[#450014] text-left flex items-start gap-2.5 text-xs text-[#756A6D] dark:text-[#D5B1A0]">
-              <Info className="w-4 h-4 text-[#A4002B] shrink-0 mt-0.5" />
-              <span>
-                Email delivery is not configured in this local environment. Configure SMTP settings in <code className="font-mono text-[#292126] dark:text-white">server/.env</code> to send password reset links.
-              </span>
+          <div className="space-y-3">
+            <div className="w-12 h-12 mx-auto rounded-full bg-[#258451]/15 text-[#258451] flex items-center justify-center">
+              <CheckCircle2 className="w-6 h-6" />
             </div>
-          ) : (
-            <div className="space-y-3">
-              <div className="w-12 h-12 mx-auto rounded-full bg-[#258451]/15 text-[#258451] flex items-center justify-center">
-                <CheckCircle2 className="w-6 h-6" />
-              </div>
-              <p className="text-sm text-[#756A6D] dark:text-[#D5B1A0] leading-relaxed">
-                {deliveryInfo.message || 'If an account with that email exists, password reset instructions have been sent.'}
-              </p>
-            </div>
-          )}
+            <p className="text-sm text-[#756A6D] dark:text-[#D5B1A0] leading-relaxed">
+              {message}
+            </p>
+          </div>
+
+          <Link
+            to={`/reset-password?email=${encodeURIComponent(email.trim())}`}
+            className="w-full py-2.5 rounded-xl bg-[#A4002B] hover:bg-[#450014] text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors"
+          >
+            Enter Reset Code
+            <ArrowRight className="w-4 h-4" />
+          </Link>
 
           <Link
             to="/login"
-            className="w-full py-2.5 rounded-xl bg-[#A4002B] hover:bg-[#450014] text-white font-semibold text-sm block text-center transition-colors"
+            className="text-xs font-semibold text-[#A4002B] dark:text-[#D5B1A0] hover:underline inline-flex items-center gap-1"
           >
+            <ArrowLeft className="w-3.5 h-3.5" />
             Back to Sign In
           </Link>
         </div>
@@ -112,7 +110,7 @@ export default function ForgotPasswordPage() {
             className="w-full py-2.5 rounded-xl bg-[#A4002B] hover:bg-[#450014] text-white font-semibold text-sm shadow-sm transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
           >
             {loading && <RefreshCw className="w-4 h-4 animate-spin" />}
-            {loading ? 'Sending...' : 'Send Reset Instructions'}
+            {loading ? 'Sending...' : 'Send Reset Code'}
           </button>
 
           <div className="pt-2 text-center">

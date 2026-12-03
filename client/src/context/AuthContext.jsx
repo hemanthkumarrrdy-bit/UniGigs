@@ -1,149 +1,461 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import api, { registerSessionExpiredHandler } from '../services/api';
+import insforge from '../lib/insforge';
 
 const AuthContext = createContext();
+
+const PENDING_PROFILE_STORAGE_KEY = 'unigigs_pending_onboarding';
+
+function getPendingOnboarding(email) {
+  try {
+    const raw = sessionStorage.getItem(PENDING_PROFILE_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (email && parsed.email && parsed.email.toLowerCase() !== email.toLowerCase()) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function savePendingOnboarding(payload) {
+  try {
+    sessionStorage.setItem(PENDING_PROFILE_STORAGE_KEY, JSON.stringify(payload));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+function clearPendingOnboarding() {
+  try {
+    sessionStorage.removeItem(PENDING_PROFILE_STORAGE_KEY);
+  } catch {
+    // Ignore
+  }
+}
+
+// Ensures app-level profile and role-specific tables exist for an authenticated InsForge user
+async function ensureAndHydrateUser(authUser, explicitOnboarding = null) {
+  if (!authUser) return null;
+
+  const userId = authUser.id;
+  const email = (authUser.email || '').toLowerCase();
+  const displayName =
+    explicitOnboarding?.full_name ||
+    authUser.profile?.name ||
+    authUser.name ||
+    email.split('@')[0] ||
+    'UniGigs Member';
+
+  // 1. Check existing profile row
+  let { data: profileRow, error: profileErr } = await insforge.database
+    .from('profiles')
+    .select('*')
+    .eq('id', userId)
+    .maybeSingle();
+
+  if (profileErr) {
+    console.warn('Failed to fetch profile:', profileErr.message);
+  }
+
+  const pending = explicitOnboarding || getPendingOnboarding(email);
+
+  if (!profileRow) {
+    const requestedRole = pending?.role === 'client' ? 'client' : 'freelancer';
+    const avatarUrl =
+      authUser.profile?.avatar_url ||
+      `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(displayName)}`;
+
+    const { data: insertedProfile, error: insertErr } = await insforge.database
+      .from('profiles')
+      .insert([{
+        id: userId,
+        full_name: displayName,
+        email,
+        phone: pending?.phone || '',
+        role: requestedRole,
+        avatar_url: avatarUrl,
+        is_verified: Boolean(authUser.emailVerified ?? true),
+        status: 'active'
+      }])
+      .select()
+      .single();
+
+    if (insertErr) {
+      throw new Error(insertErr.message || 'Could not initialize user profile');
+    }
+
+    profileRow = insertedProfile;
+
+    // Create role-specific profile row
+    if (requestedRole === 'freelancer') {
+      const { data: fpRow } = await insforge.database
+        .from('freelancer_profiles')
+        .insert([{
+          user_id: userId,
+          headline: 'Student Freelancer & Emerging Professional',
+          about_me: 'Eager to apply university coursework and skills to practical digital projects.',
+          college: pending?.college || 'University Campus',
+          degree: pending?.degree || 'Bachelor of Science / Technology',
+          graduation_year: 2026,
+          hourly_rate: 20,
+          experience_level: 'beginner',
+          profile_completion_percentage: 50
+        }])
+        .select()
+        .single();
+
+      // Attach optional skills if selected during registration
+      if (fpRow && Array.isArray(pending?.skills) && pending.skills.length > 0) {
+        const { data: allSkills } = await insforge.database.from('skills').select('id, name');
+        if (allSkills && allSkills.length > 0) {
+          const matchedRows = [];
+          const seen = new Set();
+          pending.skills.forEach((skInput) => {
+            const target = String(skInput).trim().toLowerCase();
+            const found = allSkills.find(
+              (s) => s.id.toLowerCase() === target || s.name.toLowerCase() === target
+            );
+            if (found && !seen.has(found.id)) {
+              seen.add(found.id);
+              matchedRows.push({
+                freelancer_id: fpRow.id,
+                skill_id: found.id,
+                proficiency_level: 'intermediate'
+              });
+            }
+          });
+          if (matchedRows.length > 0) {
+            await insforge.database.from('freelancer_skills').insert(matchedRows);
+          }
+        }
+      }
+    } else {
+      await insforge.database
+        .from('client_profiles')
+        .insert([{
+          user_id: userId,
+          company_name: pending?.company_name || `${displayName} Ventures`,
+          industry: 'Technology & Digital Services',
+          company_size: '1-10 employees',
+          about_company: 'Collaborating with talented student freelancers.'
+        }]);
+    }
+
+    await insforge.database.from('notifications').insert([{
+      user_id: userId,
+      title: 'Welcome to UniGigs!',
+      message: `Welcome aboard, ${displayName}! Complete your profile to unlock all opportunities.`,
+      type: 'system',
+      link: requestedRole === 'freelancer' ? '/freelancer/profile' : '/client/profile',
+      is_read: false
+    }]);
+
+    clearPendingOnboarding();
+  }
+
+  // Load role-specific profile
+  let roleProfile = {};
+  if (profileRow.role === 'freelancer') {
+    const { data: fp } = await insforge.database
+      .from('freelancer_profiles')
+      .select('*, freelancer_skills(skill_id, skills(id, name, category))')
+      .eq('user_id', userId)
+      .maybeSingle();
+
+    if (fp) {
+      roleProfile = {
+        ...fp,
+        skills: (fp.freelancer_skills || []).map((fs) => fs.skills).filter(Boolean)
+      };
+    }
+  } else if (profileRow.role === 'client') {
+    const { data: cp } = await insforge.database
+      .from('client_profiles')
+      .select('*')
+      .eq('user_id', userId)
+      .maybeSingle();
+    if (cp) roleProfile = cp;
+  }
+
+  return {
+    id: profileRow.id,
+    full_name: profileRow.full_name,
+    email: profileRow.email,
+    phone: profileRow.phone || '',
+    role: profileRow.role,
+    avatar_url: profileRow.avatar_url,
+    avatar_key: profileRow.avatar_key,
+    is_verified: Boolean(profileRow.is_verified || authUser.emailVerified),
+    status: profileRow.status || 'active',
+    created_at: profileRow.created_at,
+    profile: roleProfile
+  };
+}
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    registerSessionExpiredHandler(() => {
-      setUser(null);
-    });
-    return () => registerSessionExpiredHandler(null);
-  }, []);
-
-  // Restore session on application load using HttpOnly cookies
-  useEffect(() => {
-    let isMounted = true;
-
-    const initAuth = async () => {
-      try {
-        // Ensure CSRF token cookie is initialized
-        await api.get('/auth/csrf-token').catch(() => {});
-        const res = await api.get('/auth/me');
-        if (res.data.success && isMounted) {
-          setUser(res.data.user);
-        }
-      } catch (err) {
-        if (isMounted) {
-          setUser(null);
-        }
-      } finally {
-        if (isMounted) setLoading(false);
+  const hydrateAuth = useCallback(async () => {
+    try {
+      const { data, error } = await insforge.auth.getCurrentUser();
+      if (error || !data?.user) {
+        setUser(null);
+        return null;
       }
-    };
 
-    initAuth();
-
-    return () => {
-      isMounted = false;
-    };
+      const hydrated = await ensureAndHydrateUser(data.user);
+      if (hydrated?.status === 'suspended') {
+        await insforge.auth.signOut();
+        setUser(null);
+        return null;
+      }
+      setUser(hydrated);
+      return hydrated;
+    } catch (err) {
+      console.error('Session hydration failed:', err);
+      setUser(null);
+      return null;
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    hydrateAuth();
+  }, [hydrateAuth]);
 
   // 1. Login (Freelancer / Client)
-  const login = useCallback(async (email, password, rememberMe = false) => {
-    const res = await api.post('/auth/login', {
-      email,
-      password,
-      remember_me: rememberMe
+  const login = useCallback(async (email, password) => {
+    const { data, error } = await insforge.auth.signInWithPassword({
+      email: email.trim().toLowerCase(),
+      password
     });
 
-    if (res.data.success) {
-      setUser(res.data.user);
-      return res.data.user;
+    if (error) {
+      const errObj = new Error(error.message || 'Invalid email or password.');
+      if (error.statusCode === 403 || (error.message || '').toLowerCase().includes('verif')) {
+        errObj.code = 'EMAIL_NOT_VERIFIED';
+      }
+      throw errObj;
     }
-    throw new Error(res.data.message || 'Sign in failed');
+
+    const hydrated = await ensureAndHydrateUser(data.user);
+    if (!hydrated) {
+      throw new Error('Could not load account profile.');
+    }
+
+    if (hydrated.status === 'suspended') {
+      await insforge.auth.signOut();
+      throw new Error('This account has been suspended by an administrator.');
+    }
+
+    if (hydrated.role === 'admin') {
+      await insforge.auth.signOut();
+      throw new Error('Administrator accounts must sign in through the restricted admin portal.');
+    }
+
+    setUser(hydrated);
+    return hydrated;
   }, []);
 
   // 2. Restricted Admin Login
   const adminLogin = useCallback(async (email, password) => {
-    const res = await api.post('/auth/admin-login', { email, password });
-    if (res.data.success) {
-      setUser(res.data.user);
-      return res.data.user;
-    }
-    throw new Error(res.data.message || 'Administrator authentication failed');
-  }, []);
-
-  // 3. Register
-  const register = useCallback(async (formData) => {
-    const res = await api.post('/auth/register', formData);
-    if (res.data.success) {
-      return res.data;
-    }
-    throw new Error(res.data.message || 'Registration failed');
-  }, []);
-
-  // 4. Verify Email
-  const verifyEmail = useCallback(async (verificationToken) => {
-    const res = await api.post('/auth/verify-email', { token: verificationToken });
-    if (res.data.success) {
-      if (res.data.user) {
-        // Only update active user if already logged in as same user
-        setUser((prev) => (prev && prev.id === res.data.user.id ? res.data.user : prev));
-      }
-      return res.data;
-    }
-    throw new Error(res.data.message || 'Email verification failed');
-  }, []);
-
-  // 5. Resend Verification
-  const resendVerification = useCallback(async (email) => {
-    const res = await api.post('/auth/resend-verification', { email });
-    return res.data;
-  }, []);
-
-  // 6. Forgot Password
-  const forgotPassword = useCallback(async (email) => {
-    const res = await api.post('/auth/forgot-password', { email });
-    return res.data;
-  }, []);
-
-  // 7. Reset Password
-  const resetPassword = useCallback(async ({ token: resetToken, new_password, confirm_password }) => {
-    const res = await api.post('/auth/reset-password', {
-      token: resetToken,
-      new_password,
-      confirm_password
+    const { data, error } = await insforge.auth.signInWithPassword({
+      email: email.trim().toLowerCase(),
+      password
     });
-    return res.data;
+
+    if (error) {
+      throw new Error(error.message || 'Invalid administrator credentials.');
+    }
+
+    const hydrated = await ensureAndHydrateUser(data.user);
+    if (!hydrated || hydrated.role !== 'admin') {
+      await insforge.auth.signOut();
+      throw new Error('Access denied. Administrator privileges required.');
+    }
+
+    if (hydrated.status === 'suspended') {
+      await insforge.auth.signOut();
+      throw new Error('This administrator account has been suspended.');
+    }
+
+    setUser(hydrated);
+    return hydrated;
   }, []);
 
-  // 8. Logout
+  // 3. OAuth Login (Google / GitHub)
+  const loginWithOAuth = useCallback(async (provider, role = 'freelancer') => {
+    savePendingOnboarding({
+      role: role === 'client' ? 'client' : 'freelancer'
+    });
+    const { error } = await insforge.auth.signInWithOAuth({
+      provider,
+      redirectTo: `${window.location.origin}/login`
+    });
+    if (error) {
+      throw new Error(error.message || `Could not sign in with ${provider}`);
+    }
+  }, []);
+
+  // 4. Register (InsForge Auth signUp with 6-digit OTP verification)
+  const register = useCallback(async (formData) => {
+    const cleanEmail = String(formData.email).trim().toLowerCase();
+    const onboarding = {
+      email: cleanEmail,
+      full_name: formData.full_name,
+      phone: formData.phone || '',
+      role: formData.role === 'client' ? 'client' : 'freelancer',
+      college: formData.college || '',
+      degree: formData.degree || '',
+      skills: formData.skills || [],
+      company_name: formData.company_name || ''
+    };
+
+    savePendingOnboarding(onboarding);
+
+    const { data, error } = await insforge.auth.signUp({
+      email: cleanEmail,
+      password: formData.password,
+      name: formData.full_name
+    });
+
+    if (error) {
+      throw new Error(error.message || 'Registration failed');
+    }
+
+    // If backend requires verification (6-digit code), keep user in verification flow
+    if (data?.requireEmailVerification) {
+      return {
+        success: true,
+        requireEmailVerification: true,
+        verifyEmailMethod: data.verifyEmailMethod || 'code',
+        email: cleanEmail,
+        message: 'A 6-digit verification code has been sent to your email address.'
+      };
+    }
+
+    // If auto-signed in without email verification, hydrate profile immediately
+    if (data?.accessToken && data?.user) {
+      const hydrated = await ensureAndHydrateUser(data.user, onboarding);
+      setUser(hydrated);
+      return {
+        success: true,
+        requireEmailVerification: false,
+        user: hydrated
+      };
+    }
+
+    return {
+      success: true,
+      requireEmailVerification: true,
+      verifyEmailMethod: 'code',
+      email: cleanEmail
+    };
+  }, []);
+
+  // 5. Verify Email (6-digit OTP code) -> automatically signs user in
+  const verifyEmail = useCallback(async ({ email, otp }) => {
+    const cleanEmail = String(email).trim().toLowerCase();
+    const { data, error } = await insforge.auth.verifyEmail({
+      email: cleanEmail,
+      otp: String(otp).trim()
+    });
+
+    if (error) {
+      throw new Error(error.message || 'Invalid or expired verification code.');
+    }
+
+    let hydrated = null;
+    if (data?.user) {
+      hydrated = await ensureAndHydrateUser(data.user);
+      setUser(hydrated);
+    }
+
+    return {
+      success: true,
+      message: 'Email verified! Your account is now active.',
+      user: hydrated
+    };
+  }, []);
+
+  // 6. Resend Verification Code
+  const resendVerification = useCallback(async (email) => {
+    const cleanEmail = String(email).trim().toLowerCase();
+    const { error } = await insforge.auth.resendVerificationEmail({
+      email: cleanEmail
+    });
+    if (error) {
+      throw new Error(error.message || 'Failed to resend verification email.');
+    }
+    return {
+      success: true,
+      message: `A fresh 6-digit verification code was sent to ${cleanEmail}.`
+    };
+  }, []);
+
+  // 7. Forgot Password (sends 6-digit reset code)
+  const forgotPassword = useCallback(async (email) => {
+    const cleanEmail = String(email).trim().toLowerCase();
+    const { error } = await insforge.auth.sendResetPasswordEmail({
+      email: cleanEmail
+    });
+    if (error) {
+      throw new Error(error.message || 'Could not send reset code.');
+    }
+    return {
+      success: true,
+      resetPasswordMethod: 'code',
+      message: 'If an account with that email exists, a 6-digit password reset code has been sent.'
+    };
+  }, []);
+
+  // 8. Reset Password (exchange 6-digit code -> reset password)
+  const resetPassword = useCallback(async ({ email, code, new_password }) => {
+    const cleanEmail = String(email).trim().toLowerCase();
+    const { data: exchangeData, error: exchangeError } = await insforge.auth.exchangeResetPasswordToken({
+      email: cleanEmail,
+      code: String(code).trim()
+    });
+
+    if (exchangeError || !exchangeData?.token) {
+      throw new Error(exchangeError?.message || 'Invalid or expired reset code.');
+    }
+
+    const { error: resetError } = await insforge.auth.resetPassword({
+      newPassword: new_password,
+      otp: exchangeData.token
+    });
+
+    if (resetError) {
+      throw new Error(resetError.message || 'Could not update password.');
+    }
+
+    return {
+      success: true,
+      message: 'Your password has been reset successfully. You can now sign in.'
+    };
+  }, []);
+
+  // 9. Logout
   const logout = useCallback(async () => {
     try {
-      await api.post('/auth/logout');
+      await insforge.auth.signOut();
     } catch {
-      // Clear local auth state even if network request fails
+      // Clear local auth state regardless
     } finally {
       setUser(null);
+      clearPendingOnboarding();
     }
   }, []);
 
-  // 9. Refresh User Profile
+  // 10. Refresh User Profile
   const refreshUser = useCallback(async () => {
-    try {
-      const res = await api.get('/auth/me');
-      if (res.data.success) {
-        setUser(res.data.user);
-      }
-    } catch {
-      // Ignore silent refresh failures
-    }
-  }, []);
-
-  // 10. Quick Demo Login Helper
-  const demoLogin = useCallback(async (role) => {
-    if (role === 'admin') {
-      return await adminLogin('admin@unigigs.com', 'Admin@123');
-    }
-
-    const email = role === 'client' ? 'client@unigigs.com' : 'freelancer@unigigs.com';
-    const password = 'Password@123';
-    return await login(email, password, false);
-  }, [adminLogin, login]);
+    await hydrateAuth();
+  }, [hydrateAuth]);
 
   const value = {
     user,
@@ -155,14 +467,14 @@ export function AuthProvider({ children }) {
     isVerified: Boolean(user?.is_verified),
     login,
     adminLogin,
+    loginWithOAuth,
     register,
     verifyEmail,
     resendVerification,
     forgotPassword,
     resetPassword,
     logout,
-    refreshUser,
-    demoLogin
+    refreshUser
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

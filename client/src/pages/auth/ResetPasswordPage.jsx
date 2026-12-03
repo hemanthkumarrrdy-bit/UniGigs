@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import {
   Lock,
+  Mail,
   CheckCircle2,
   AlertCircle,
   Eye,
@@ -17,9 +18,11 @@ export default function ResetPasswordPage() {
   const navigate = useNavigate();
   const { resetPassword } = useAuth();
 
-  const tokenParam = searchParams.get('token') || '';
+  const emailParam = searchParams.get('email') || '';
+  const codeParam = searchParams.get('code') || searchParams.get('token') || '';
 
-  const [token, setToken] = useState(tokenParam);
+  const [email, setEmail] = useState(emailParam);
+  const [code, setCode] = useState(codeParam);
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -47,8 +50,13 @@ export default function ResetPasswordPage() {
     e.preventDefault();
     if (loading) return;
 
-    if (!token.trim()) {
-      setError('Password reset token is required.');
+    if (!email.trim()) {
+      setError('Email address is required.');
+      return;
+    }
+
+    if (!code.trim() || code.trim().length < 6) {
+      setError('Enter the 6-digit password reset code sent to your email.');
       return;
     }
 
@@ -67,9 +75,9 @@ export default function ResetPasswordPage() {
 
     try {
       const res = await resetPassword({
-        token: token.trim(),
-        new_password: newPassword,
-        confirm_password: confirmPassword
+        email: email.trim(),
+        code: code.trim(),
+        new_password: newPassword
       });
 
       if (res.success) {
@@ -79,7 +87,7 @@ export default function ResetPasswordPage() {
       setError(
         err.response?.data?.message ||
         err.message ||
-        'Reset link is invalid or has expired.'
+        'Reset code is invalid or has expired.'
       );
     } finally {
       setLoading(false);
@@ -88,13 +96,12 @@ export default function ResetPasswordPage() {
 
   return (
     <div className="w-full max-w-md bg-white dark:bg-[#30121B] p-7 sm:p-9 rounded-2xl border border-[#E8DAD5] dark:border-[#450014] shadow-lg shadow-[#450014]/5 space-y-6">
-
       <div className="space-y-1.5">
         <h1 className="text-2xl font-bold tracking-tight text-[#292126] dark:text-white">
           Set new password
         </h1>
         <p className="text-sm text-[#756A6D] dark:text-[#D5B1A0]">
-          Choose a strong password for your account.
+          Enter your 6-digit reset code and choose a strong password.
         </p>
       </div>
 
@@ -129,25 +136,46 @@ export default function ResetPasswordPage() {
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
-          {!tokenParam && (
-            <div className="space-y-1.5">
-              <label htmlFor="reset-token" className="text-xs font-semibold text-[#292126] dark:text-[#FAF5F2] block">
-                Reset token
-              </label>
-              <div className="relative">
-                <KeyRound className="w-4 h-4 text-[#756A6D] absolute left-3.5 top-3" />
-                <input
-                  id="reset-token"
-                  type="text"
-                  required
-                  placeholder="Paste reset token"
-                  value={token}
-                  onChange={(e) => setToken(e.target.value)}
-                  className="w-full pl-10 pr-3.5 py-2.5 bg-[#FAF5F2]/50 dark:bg-[#1D0B11] border border-[#E8DAD5] dark:border-[#450014] rounded-xl text-sm text-[#292126] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#A4002B]/25 focus:border-[#A4002B]"
-                />
-              </div>
+          <div className="space-y-1.5">
+            <label htmlFor="reset-email" className="text-xs font-semibold text-[#292126] dark:text-[#FAF5F2] block">
+              Email address
+            </label>
+            <div className="relative">
+              <Mail className="w-4 h-4 text-[#756A6D] absolute left-3.5 top-3" />
+              <input
+                id="reset-email"
+                type="email"
+                required
+                disabled={loading}
+                placeholder="name@university.edu"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full pl-10 pr-3.5 py-2.5 bg-[#FAF5F2]/50 dark:bg-[#1D0B11] border border-[#E8DAD5] dark:border-[#450014] rounded-xl text-sm text-[#292126] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#A4002B]/25 focus:border-[#A4002B]"
+              />
             </div>
-          )}
+          </div>
+
+          <div className="space-y-1.5">
+            <label htmlFor="reset-code" className="text-xs font-semibold text-[#292126] dark:text-[#FAF5F2] block">
+              6-digit reset code
+            </label>
+            <div className="relative">
+              <KeyRound className="w-4 h-4 text-[#756A6D] absolute left-3.5 top-3" />
+              <input
+                id="reset-code"
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                required
+                disabled={loading}
+                placeholder="123456"
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                className="w-full pl-10 pr-3.5 py-2.5 tracking-[0.25em] font-mono bg-[#FAF5F2]/50 dark:bg-[#1D0B11] border border-[#E8DAD5] dark:border-[#450014] rounded-xl text-sm text-[#292126] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#A4002B]/25 focus:border-[#A4002B]"
+              />
+            </div>
+          </div>
 
           <div className="space-y-1.5">
             <label htmlFor="reset-password" className="text-xs font-semibold text-[#292126] dark:text-[#FAF5F2] block">
@@ -207,7 +235,7 @@ export default function ResetPasswordPage() {
             <div className="space-y-1">
               <div className="flex items-center justify-between text-[11px]">
                 <span className="text-[#756A6D] dark:text-[#D5B1A0]">
-                  {strengthScore < 4 ? 'Use 8+ chars with uppercase, lowercase & number' : 'Password meets requirements'}
+                  {strengthScore < 4 ? 'Use 8+ chars with uppercase, lowercase & number' : 'Password meets all requirements'}
                 </span>
                 <span className={`font-semibold ${strengthMeta.textColor}`}>{strengthMeta.text}</span>
               </div>
@@ -230,8 +258,8 @@ export default function ResetPasswordPage() {
           </button>
 
           <div className="pt-2 text-center">
-            <Link to="/login" className="text-xs font-semibold text-[#A4002B] dark:text-[#D5B1A0] hover:underline">
-              Back to Sign In
+            <Link to="/forgot-password" className="text-xs font-semibold text-[#A4002B] dark:text-[#D5B1A0] hover:underline">
+              Request a new code
             </Link>
           </div>
         </form>

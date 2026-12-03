@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 
 export default function RegisterPage() {
-  const { register, isAuthenticated, user, loading: authLoading } = useAuth();
+  const { register, loginWithOAuth, isAuthenticated, user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
@@ -112,11 +112,18 @@ export default function RegisterPage() {
         company_name: role === 'client' ? companyName.trim() : undefined
       });
 
+      if (res.requireEmailVerification === false) {
+        const targetRole = res.user?.role || role;
+        navigate(targetRole === 'client' ? '/client/dashboard' : '/freelancer/dashboard', {
+          replace: true
+        });
+        return;
+      }
+
       navigate(`/verify-email?email=${encodeURIComponent(email.trim())}`, {
         state: {
           email: email.trim(),
-          emailSent: res.emailSent,
-          emailDeliveryMode: res.emailDeliveryMode,
+          verifyEmailMethod: res.verifyEmailMethod || 'code',
           message: res.message
         }
       });
@@ -380,6 +387,35 @@ export default function RegisterPage() {
           {loading ? 'Creating account...' : 'Create Account'}
         </button>
       </form>
+
+      {/* OAuth Sign Up */}
+      <div className="space-y-3">
+        <div className="relative flex items-center">
+          <div className="flex-grow border-t border-[#E8DAD5] dark:border-[#450014]" />
+          <span className="px-3 text-[11px] font-medium uppercase tracking-wider text-[#756A6D] dark:text-[#D5B1A0]">
+            Or continue with
+          </span>
+          <div className="flex-grow border-t border-[#E8DAD5] dark:border-[#450014]" />
+        </div>
+        <div className="grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() => loginWithOAuth('google', role)}
+            className="py-2 px-3 rounded-xl border border-[#E8DAD5] dark:border-[#450014] bg-[#FAF5F2]/60 dark:bg-[#1D0B11] hover:bg-[#E9D3C9]/50 dark:hover:bg-[#450014]/60 text-xs font-semibold text-[#292126] dark:text-white transition-colors cursor-pointer disabled:opacity-60"
+          >
+            Google
+          </button>
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() => loginWithOAuth('github', role)}
+            className="py-2 px-3 rounded-xl border border-[#E8DAD5] dark:border-[#450014] bg-[#FAF5F2]/60 dark:bg-[#1D0B11] hover:bg-[#E9D3C9]/50 dark:hover:bg-[#450014]/60 text-xs font-semibold text-[#292126] dark:text-white transition-colors cursor-pointer disabled:opacity-60"
+          >
+            GitHub
+          </button>
+        </div>
+      </div>
 
       {/* Footer Link */}
       <div className="pt-4 border-t border-[#E8DAD5] dark:border-[#450014] text-center">

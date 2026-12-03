@@ -1,5 +1,5 @@
 [auth]
-allowed_redirect_urls = ["http://localhost:5173", "http://localhost:5173/login", "http://localhost:5173/reset-password"]
+allowed_redirect_urls = ["http://localhost:5173", "http://localhost:5173/login", "http://localhost:5173/reset-password", "https://unigigs-app.vercel.app", "https://unigigs-app.vercel.app/login", "https://unigigs-app.vercel.app/reset-password"]
 require_email_verification = true
 verify_email_method = "code"
 reset_password_method = "code"

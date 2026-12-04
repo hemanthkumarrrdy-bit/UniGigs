@@ -70,7 +70,7 @@ export default function FreelancersPage() {
         {/* Search bar */}
         <div className="flex items-center gap-3">
           <div className="relative w-full sm:w-64">
-            <Search className="w-4 h-4 text-[#756A6D] absolute left-3 top-3" />
+            <Search className="w-4 h-4 text-[#756A6D] dark:text-[#D5B1A0] absolute left-3 top-3" />
             <input
               type="text"
               placeholder="Search by name, skill, college..."
@@ -146,11 +146,11 @@ export default function FreelancersPage() {
                   <div className="flex-1 min-w-0">
                     <Link
                       to={`/freelancers/${freelancer.user_id}`}
-                      className="font-bold text-[#292126] dark:text-white hover:text-[#A4002B] text-base transition-colors truncate block"
+                      className="font-bold text-[#292126] dark:text-white hover:text-[#A4002B] dark:hover:text-[#D5B1A0] text-base transition-colors truncate block"
                     >
                       {freelancer.user?.full_name}
                     </Link>
-                    <p className="text-xs text-[#A4002B] font-medium flex items-center gap-1 mt-0.5 truncate">
+                    <p className="text-xs text-[#A4002B] dark:text-[#D5B1A0] font-medium flex items-center gap-1 mt-0.5 truncate">
                       <GraduationCap className="w-3.5 h-3.5 flex-shrink-0" />
                       {freelancer.college ? freelancer.college.split(',')[0] : 'University Student'}
                     </p>

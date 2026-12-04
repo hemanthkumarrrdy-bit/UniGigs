@@ -42,7 +42,7 @@ export default function FreelancerReviews() {
               <Star key={i} className="w-5 h-5 fill-amber-400" />
             ))}
           </div>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             Based on {reviews.length} client evaluations
           </p>
         </div>
@@ -68,7 +68,7 @@ export default function FreelancerReviews() {
         </h2>
 
         {reviews.length === 0 ? (
-          <p className="text-xs text-slate-500 text-center py-10">
+          <p className="text-xs text-slate-500 dark:text-slate-400 text-center py-10">
             No reviews yet. Complete your first project to receive feedback from your client!
           </p>
         ) : (

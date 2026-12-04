@@ -39,6 +39,7 @@ export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [oauthProvider, setOauthProvider] = useState('');
   const [error, setError] = useState('');
 
   if (!authLoading && isAuthenticated && user) {
@@ -46,6 +47,18 @@ export default function RegisterPage() {
     if (user.role === 'client') return <Navigate to="/client/dashboard" replace />;
     return <Navigate to="/freelancer/dashboard" replace />;
   }
+
+  const handleOAuth = async (provider) => {
+    if (loading || oauthProvider) return;
+    setError('');
+    setOauthProvider(provider);
+    try {
+      await loginWithOAuth(provider, role);
+    } catch (err) {
+      setError(err.message || `Could not sign up with ${provider}.`);
+      setOauthProvider('');
+    }
+  };
 
   const hasMinLength = password.length >= 8;
   const hasUppercase = /[A-Z]/.test(password);
@@ -181,7 +194,7 @@ export default function RegisterPage() {
 
       {/* Error */}
       {error && (
-        <div className="p-3 rounded-xl bg-[#C62828]/10 border border-[#C62828]/20 text-[#C62828] text-xs flex items-start gap-2">
+        <div className="p-3 rounded-xl bg-[#C62828]/10 border border-[#C62828]/20 text-[#C62828] dark:text-rose-400 text-xs flex items-start gap-2">
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
@@ -194,7 +207,7 @@ export default function RegisterPage() {
             Full name
           </label>
           <div className="relative">
-            <User className="w-4 h-4 text-[#756A6D] absolute left-3.5 top-3" />
+            <User className="w-4 h-4 text-[#756A6D] dark:text-[#D5B1A0] absolute left-3.5 top-3" />
             <input
               id="reg-fullname"
               type="text"
@@ -213,7 +226,7 @@ export default function RegisterPage() {
             Email address
           </label>
           <div className="relative">
-            <Mail className="w-4 h-4 text-[#756A6D] absolute left-3.5 top-3" />
+            <Mail className="w-4 h-4 text-[#756A6D] dark:text-[#D5B1A0] absolute left-3.5 top-3" />
             <input
               id="reg-email"
               type="email"
@@ -234,7 +247,7 @@ export default function RegisterPage() {
               Password
             </label>
             <div className="relative">
-              <Lock className="w-4 h-4 text-[#756A6D] absolute left-3 top-3" />
+              <Lock className="w-4 h-4 text-[#756A6D] dark:text-[#D5B1A0] absolute left-3 top-3" />
               <input
                 id="reg-password"
                 type={showPassword ? 'text' : 'password'}
@@ -243,13 +256,13 @@ export default function RegisterPage() {
                 placeholder="Min 8 chars"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full pl-9 pr-8 py-2.5 bg-[#FAF5F2]/50 dark:bg-[#1D0B11] border border-[#E8DAD5] dark:border-[#450014] rounded-xl text-sm text-[#292126] dark:text-white placeholder-[#756A6D]/70 focus:outline-none focus:ring-2 focus:ring-[#A4002B]/25 focus:border-[#A4002B]"
+                className="w-full pl-9 pr-8 py-2.5 bg-[#FAF5F2]/50 dark:bg-[#1D0B11] border border-[#E8DAD5] dark:border-[#450014] rounded-xl text-sm text-[#292126] dark:text-white placeholder-[#756A6D]/70 dark:placeholder-[#D5B1A0]/60 focus:outline-none focus:ring-2 focus:ring-[#A4002B]/25 focus:border-[#A4002B]"
               />
               <button
                 type="button"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-2.5 top-3 text-[#756A6D] hover:text-[#292126]"
+                className="absolute right-2.5 top-3 text-[#756A6D] dark:text-[#D5B1A0] hover:text-[#292126] dark:hover:text-white"
               >
                 {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
               </button>
@@ -261,7 +274,7 @@ export default function RegisterPage() {
               Confirm password
             </label>
             <div className="relative">
-              <Lock className="w-4 h-4 text-[#756A6D] absolute left-3 top-3" />
+              <Lock className="w-4 h-4 text-[#756A6D] dark:text-[#D5B1A0] absolute left-3 top-3" />
               <input
                 id="reg-confirm"
                 type={showConfirmPassword ? 'text' : 'password'}
@@ -270,13 +283,13 @@ export default function RegisterPage() {
                 placeholder="Repeat password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full pl-9 pr-8 py-2.5 bg-[#FAF5F2]/50 dark:bg-[#1D0B11] border border-[#E8DAD5] dark:border-[#450014] rounded-xl text-sm text-[#292126] dark:text-white placeholder-[#756A6D]/70 focus:outline-none focus:ring-2 focus:ring-[#A4002B]/25 focus:border-[#A4002B]"
+                className="w-full pl-9 pr-8 py-2.5 bg-[#FAF5F2]/50 dark:bg-[#1D0B11] border border-[#E8DAD5] dark:border-[#450014] rounded-xl text-sm text-[#292126] dark:text-white placeholder-[#756A6D]/70 dark:placeholder-[#D5B1A0]/60 focus:outline-none focus:ring-2 focus:ring-[#A4002B]/25 focus:border-[#A4002B]"
               />
               <button
                 type="button"
                 aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute right-2.5 top-3 text-[#756A6D] hover:text-[#292126]"
+                className="absolute right-2.5 top-3 text-[#756A6D] dark:text-[#D5B1A0] hover:text-[#292126] dark:hover:text-white"
               >
                 {showConfirmPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
               </button>
@@ -316,7 +329,7 @@ export default function RegisterPage() {
           {showOptional && (
             <div className="mt-3 space-y-3 p-3.5 rounded-xl bg-[#FAF5F2]/70 dark:bg-[#1D0B11] border border-[#E8DAD5] dark:border-[#450014]">
               <div className="relative">
-                <Phone className="w-4 h-4 text-[#756A6D] absolute left-3 top-2.5" />
+                <Phone className="w-4 h-4 text-[#756A6D] dark:text-[#D5B1A0] absolute left-3 top-2.5" />
                 <input
                   type="tel"
                   disabled={loading}
@@ -400,19 +413,21 @@ export default function RegisterPage() {
         <div className="grid grid-cols-2 gap-2.5">
           <button
             type="button"
-            disabled={loading}
-            onClick={() => loginWithOAuth('google', role)}
-            className="py-2 px-3 rounded-xl border border-[#E8DAD5] dark:border-[#450014] bg-[#FAF5F2]/60 dark:bg-[#1D0B11] hover:bg-[#E9D3C9]/50 dark:hover:bg-[#450014]/60 text-xs font-semibold text-[#292126] dark:text-white transition-colors cursor-pointer disabled:opacity-60"
+            disabled={loading || Boolean(oauthProvider)}
+            onClick={() => handleOAuth('google')}
+            className="py-2 px-3 rounded-xl border border-[#E8DAD5] dark:border-[#450014] bg-[#FAF5F2]/60 dark:bg-[#1D0B11] hover:bg-[#E9D3C9]/50 dark:hover:bg-[#450014]/60 text-xs font-semibold text-[#292126] dark:text-white transition-colors cursor-pointer disabled:opacity-60 flex items-center justify-center gap-1.5"
           >
-            Google
+            {oauthProvider === 'google' && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
+            {oauthProvider === 'google' ? 'Connecting...' : 'Google'}
           </button>
           <button
             type="button"
-            disabled={loading}
-            onClick={() => loginWithOAuth('github', role)}
-            className="py-2 px-3 rounded-xl border border-[#E8DAD5] dark:border-[#450014] bg-[#FAF5F2]/60 dark:bg-[#1D0B11] hover:bg-[#E9D3C9]/50 dark:hover:bg-[#450014]/60 text-xs font-semibold text-[#292126] dark:text-white transition-colors cursor-pointer disabled:opacity-60"
+            disabled={loading || Boolean(oauthProvider)}
+            onClick={() => handleOAuth('github')}
+            className="py-2 px-3 rounded-xl border border-[#E8DAD5] dark:border-[#450014] bg-[#FAF5F2]/60 dark:bg-[#1D0B11] hover:bg-[#E9D3C9]/50 dark:hover:bg-[#450014]/60 text-xs font-semibold text-[#292126] dark:text-white transition-colors cursor-pointer disabled:opacity-60 flex items-center justify-center gap-1.5"
           >
-            GitHub
+            {oauthProvider === 'github' && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
+            {oauthProvider === 'github' ? 'Connecting...' : 'GitHub'}
           </button>
         </div>
       </div>

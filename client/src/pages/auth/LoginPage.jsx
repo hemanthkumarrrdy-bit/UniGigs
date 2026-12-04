@@ -4,7 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { Lock, Mail, Eye, EyeOff, RefreshCw, AlertCircle, ArrowRight } from 'lucide-react';
 
 export default function LoginPage() {
-  const { login, loginWithOAuth, isAuthenticated, user, loading: authLoading } = useAuth();
+  const { login, loginWithOAuth, isAuthenticated, user, loading: authLoading, authError, clearAuthError } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
@@ -16,16 +16,32 @@ export default function LoginPage() {
   const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [oauthProvider, setOauthProvider] = useState('');
   const [unverifiedEmail, setUnverifiedEmail] = useState('');
   const [error, setError] = useState(
     searchParams.get('expired') ? 'Your session expired. Please sign in again.' : ''
   );
+
+  const displayedError = error || authError;
 
   if (!authLoading && isAuthenticated && user) {
     if (user.role === 'admin') return <Navigate to="/admin/dashboard" replace />;
     if (user.role === 'client') return <Navigate to="/client/dashboard" replace />;
     return <Navigate to="/freelancer/dashboard" replace />;
   }
+
+  const handleOAuth = async (provider) => {
+    if (loading || oauthProvider) return;
+    setError('');
+    clearAuthError?.();
+    setOauthProvider(provider);
+    try {
+      await loginWithOAuth(provider);
+    } catch (err) {
+      setError(err.message || `Could not sign in with ${provider}.`);
+      setOauthProvider('');
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -82,16 +98,16 @@ export default function LoginPage() {
       </div>
 
       {/* Error Alert */}
-      {error && (
-        <div className="p-3.5 rounded-xl bg-[#C62828]/10 border border-[#C62828]/20 text-[#C62828] text-xs space-y-1.5">
+      {displayedError && (
+        <div className="p-3.5 rounded-xl bg-[#C62828]/10 border border-[#C62828]/20 text-[#C62828] dark:text-rose-400 text-xs space-y-1.5">
           <div className="flex items-start gap-2">
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-            <span>{error}</span>
+            <span>{displayedError}</span>
           </div>
           {unverifiedEmail && (
             <Link
               to={`/verify-email?email=${encodeURIComponent(unverifiedEmail)}`}
-              className="inline-flex items-center gap-1 font-semibold text-[#A4002B] hover:underline pl-6"
+              className="inline-flex items-center gap-1 font-semibold text-[#A4002B] dark:text-[#D5B1A0] hover:underline pl-6"
             >
               Verify email address
               <ArrowRight className="w-3.5 h-3.5" />
@@ -107,7 +123,7 @@ export default function LoginPage() {
             Email address
           </label>
           <div className="relative">
-            <Mail className="w-4 h-4 text-[#756A6D] absolute left-3.5 top-3" />
+            <Mail className="w-4 h-4 text-[#756A6D] dark:text-[#D5B1A0] absolute left-3.5 top-3" />
             <input
               id="login-email"
               type="email"
@@ -132,7 +148,7 @@ export default function LoginPage() {
             </Link>
           </div>
           <div className="relative">
-            <Lock className="w-4 h-4 text-[#756A6D] absolute left-3.5 top-3" />
+            <Lock className="w-4 h-4 text-[#756A6D] dark:text-[#D5B1A0] absolute left-3.5 top-3" />
             <input
               id="login-password"
               type={showPassword ? 'text' : 'password'}
@@ -142,13 +158,13 @@ export default function LoginPage() {
               placeholder="Enter your password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full pl-10 pr-10 py-2.5 bg-[#FAF5F2]/50 dark:bg-[#1D0B11] border border-[#E8DAD5] dark:border-[#450014] rounded-xl text-sm text-[#292126] dark:text-white placeholder-[#756A6D]/70 focus:outline-none focus:ring-2 focus:ring-[#A4002B]/25 focus:border-[#A4002B] transition-colors disabled:opacity-50"
+              className="w-full pl-10 pr-10 py-2.5 bg-[#FAF5F2]/50 dark:bg-[#1D0B11] border border-[#E8DAD5] dark:border-[#450014] rounded-xl text-sm text-[#292126] dark:text-white placeholder-[#756A6D]/70 dark:placeholder-[#D5B1A0]/60 focus:outline-none focus:ring-2 focus:ring-[#A4002B]/25 focus:border-[#A4002B] transition-colors disabled:opacity-50"
             />
             <button
               type="button"
               aria-label={showPassword ? 'Hide password' : 'Show password'}
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-3 text-[#756A6D] hover:text-[#292126] dark:hover:text-white transition-colors"
+              className="absolute right-3 top-3 text-[#756A6D] dark:text-[#D5B1A0] hover:text-[#292126] dark:hover:text-white transition-colors"
             >
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
@@ -189,19 +205,21 @@ export default function LoginPage() {
         <div className="grid grid-cols-2 gap-2.5">
           <button
             type="button"
-            disabled={loading}
-            onClick={() => loginWithOAuth('google')}
-            className="py-2 px-3 rounded-xl border border-[#E8DAD5] dark:border-[#450014] bg-[#FAF5F2]/60 dark:bg-[#1D0B11] hover:bg-[#E9D3C9]/50 dark:hover:bg-[#450014]/60 text-xs font-semibold text-[#292126] dark:text-white transition-colors cursor-pointer disabled:opacity-60"
+            disabled={loading || Boolean(oauthProvider)}
+            onClick={() => handleOAuth('google')}
+            className="py-2 px-3 rounded-xl border border-[#E8DAD5] dark:border-[#450014] bg-[#FAF5F2]/60 dark:bg-[#1D0B11] hover:bg-[#E9D3C9]/50 dark:hover:bg-[#450014]/60 text-xs font-semibold text-[#292126] dark:text-white transition-colors cursor-pointer disabled:opacity-60 flex items-center justify-center gap-1.5"
           >
-            Google
+            {oauthProvider === 'google' && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
+            {oauthProvider === 'google' ? 'Connecting...' : 'Google'}
           </button>
           <button
             type="button"
-            disabled={loading}
-            onClick={() => loginWithOAuth('github')}
-            className="py-2 px-3 rounded-xl border border-[#E8DAD5] dark:border-[#450014] bg-[#FAF5F2]/60 dark:bg-[#1D0B11] hover:bg-[#E9D3C9]/50 dark:hover:bg-[#450014]/60 text-xs font-semibold text-[#292126] dark:text-white transition-colors cursor-pointer disabled:opacity-60"
+            disabled={loading || Boolean(oauthProvider)}
+            onClick={() => handleOAuth('github')}
+            className="py-2 px-3 rounded-xl border border-[#E8DAD5] dark:border-[#450014] bg-[#FAF5F2]/60 dark:bg-[#1D0B11] hover:bg-[#E9D3C9]/50 dark:hover:bg-[#450014]/60 text-xs font-semibold text-[#292126] dark:text-white transition-colors cursor-pointer disabled:opacity-60 flex items-center justify-center gap-1.5"
           >
-            GitHub
+            {oauthProvider === 'github' && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
+            {oauthProvider === 'github' ? 'Connecting...' : 'GitHub'}
           </button>
         </div>
       </div>

@@ -79,13 +79,13 @@ export default function AdminDashboard() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         
         <div className="p-5 rounded-2xl bg-white dark:bg-[#30121B] border border-[#E8DAD5] dark:border-[#450014] shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-[#756A6D]">
+          <div className="flex items-center justify-between text-[#756A6D] dark:text-[#D5B1A0]">
             <span className="text-xs font-semibold">Total Platform Users</span>
-            <div className="p-2 rounded-xl bg-[#E9D3C9]/40 text-[#A4002B]">
+            <div className="p-2 rounded-xl bg-[#E9D3C9]/40 dark:bg-[#450014] text-[#A4002B] dark:text-[#FAF5F2]">
               <Users className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-black text-[#A4002B]">
+          <p className="text-2xl font-black text-[#A4002B] dark:text-white">
             {stats.totalUsers}
           </p>
           <p className="text-[11px] text-[#756A6D] dark:text-[#D5B1A0]">
@@ -94,13 +94,13 @@ export default function AdminDashboard() {
         </div>
 
         <div className="p-5 rounded-2xl bg-white dark:bg-[#30121B] border border-[#E8DAD5] dark:border-[#450014] shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-[#756A6D]">
+          <div className="flex items-center justify-between text-[#756A6D] dark:text-[#D5B1A0]">
             <span className="text-xs font-semibold">Platform Revenue (5% Fee)</span>
-            <div className="p-2 rounded-xl bg-[#258451]/10 text-[#258451]">
+            <div className="p-2 rounded-xl bg-[#258451]/10 text-[#258451] dark:text-[#4ADE80]">
               <DollarSign className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-black text-[#258451]">
+          <p className="text-2xl font-black text-[#258451] dark:text-[#4ADE80]">
             ${stats.platformCommissionEarned}
           </p>
           <p className="text-[11px] text-[#756A6D] dark:text-[#D5B1A0]">
@@ -109,13 +109,13 @@ export default function AdminDashboard() {
         </div>
 
         <div className="p-5 rounded-2xl bg-white dark:bg-[#30121B] border border-[#E8DAD5] dark:border-[#450014] shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-[#756A6D]">
+          <div className="flex items-center justify-between text-[#756A6D] dark:text-[#D5B1A0]">
             <span className="text-xs font-semibold">Total Projects</span>
-            <div className="p-2 rounded-xl bg-[#E9D3C9]/40 text-[#64001D]">
+            <div className="p-2 rounded-xl bg-[#E9D3C9]/40 dark:bg-[#450014] text-[#64001D] dark:text-[#FAF5F2]">
               <Briefcase className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-black text-[#A4002B]">
+          <p className="text-2xl font-black text-[#A4002B] dark:text-white">
             {stats.totalProjects}
           </p>
           <p className="text-[11px] text-[#756A6D] dark:text-[#D5B1A0]">
@@ -124,13 +124,13 @@ export default function AdminDashboard() {
         </div>
 
         <div className="p-5 rounded-2xl bg-white dark:bg-[#30121B] border border-[#E8DAD5] dark:border-[#450014] shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-[#756A6D]">
+          <div className="flex items-center justify-between text-[#756A6D] dark:text-[#D5B1A0]">
             <span className="text-xs font-semibold">Active Escrow Contracts</span>
-            <div className="p-2 rounded-xl bg-[#E9D3C9]/40 text-[#A4002B]">
+            <div className="p-2 rounded-xl bg-[#E9D3C9]/40 dark:bg-[#450014] text-[#A4002B] dark:text-[#FAF5F2]">
               <ShieldCheck className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-black text-[#A4002B]">
+          <p className="text-2xl font-black text-[#A4002B] dark:text-white">
             {stats.activeContracts}
           </p>
           <p className="text-[11px] text-[#756A6D] dark:text-[#D5B1A0]">

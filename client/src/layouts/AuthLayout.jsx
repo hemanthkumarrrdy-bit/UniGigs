@@ -14,7 +14,7 @@ export default function AuthLayout() {
           <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#A4002B] to-[#64001D] flex items-center justify-center shadow-sm shadow-[#A4002B]/20 group-hover:scale-105 transition-transform">
             <Briefcase className="w-4 h-4 text-white" />
           </div>
-          <span className="text-xl font-bold tracking-tight text-[#A4002B]">
+          <span className="text-xl font-bold tracking-tight text-[#A4002B] dark:text-[#FAF5F2]">
             UniGigs
           </span>
         </Link>

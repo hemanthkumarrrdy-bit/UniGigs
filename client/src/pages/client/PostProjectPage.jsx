@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../services/api';
+import { DEFAULT_CATEGORIES } from '../../constants/categories';
 import {
   Briefcase,
   Sparkles,
@@ -16,9 +17,9 @@ import {
 export default function PostProjectPage() {
   const navigate = useNavigate();
 
-  const [categories, setCategories] = useState([]);
+  const [categories, setCategories] = useState(DEFAULT_CATEGORIES);
   const [title, setTitle] = useState('');
-  const [categoryId, setCategoryId] = useState('');
+  const [categoryId, setCategoryId] = useState(DEFAULT_CATEGORIES[0].id);
   const [description, setDescription] = useState('');
   const [budget, setBudget] = useState('');
   const [paymentType, setPaymentType] = useState('fixed');
@@ -36,11 +37,15 @@ export default function PostProjectPage() {
   useEffect(() => {
     api.get('/categories')
       .then(res => {
-        const cats = res.data.categories || [];
+        const fetched = res.data.categories;
+        const cats = Array.isArray(fetched) && fetched.length > 0 ? fetched : DEFAULT_CATEGORIES;
         setCategories(cats);
         if (cats.length > 0) setCategoryId(cats[0].id);
       })
-      .catch(() => {});
+      .catch(() => {
+        setCategories(DEFAULT_CATEGORIES);
+        setCategoryId(DEFAULT_CATEGORIES[0].id);
+      });
   }, []);
 
   const handleAddSkill = (e) => {
@@ -74,7 +79,7 @@ export default function PostProjectPage() {
         skills
       });
       if (res.data.success) {
-        setDescription(res.data.description);
+        setDescription(res.data.description || res.data.draft || '');
       }
     } catch (err) {
       console.error(err);

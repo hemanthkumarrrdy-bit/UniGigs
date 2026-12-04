@@ -35,7 +35,7 @@ export default function ClientReviews() {
         </h2>
 
         {reviews.length === 0 ? (
-          <p className="text-xs text-slate-500 text-center py-10">
+          <p className="text-xs text-slate-500 dark:text-slate-400 text-center py-10">
             You haven't left any reviews yet. Complete a contract to rate your hired freelancer!
           </p>
         ) : (

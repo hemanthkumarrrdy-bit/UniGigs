@@ -101,13 +101,13 @@ export default function ClientDashboard() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         
         <div className="p-5 rounded-2xl bg-white dark:bg-[#30121B] border border-[#E8DAD5] dark:border-[#450014] shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-[#756A6D]">
+          <div className="flex items-center justify-between text-[#756A6D] dark:text-[#D5B1A0]">
             <span className="text-xs font-semibold">Total Spent</span>
-            <div className="p-2 rounded-xl bg-[#E9D3C9]/40 text-[#A4002B]">
+            <div className="p-2 rounded-xl bg-[#E9D3C9]/40 dark:bg-[#450014] text-[#A4002B] dark:text-[#FAF5F2]">
               <DollarSign className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-black text-[#A4002B]">
+          <p className="text-2xl font-black text-[#A4002B] dark:text-white">
             ${stats.totalSpent}
           </p>
           <p className="text-[11px] text-[#756A6D] dark:text-[#D5B1A0]">
@@ -116,13 +116,13 @@ export default function ClientDashboard() {
         </div>
 
         <div className="p-5 rounded-2xl bg-white dark:bg-[#30121B] border border-[#E8DAD5] dark:border-[#450014] shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-[#756A6D]">
+          <div className="flex items-center justify-between text-[#756A6D] dark:text-[#D5B1A0]">
             <span className="text-xs font-semibold">Active In Escrow</span>
-            <div className="p-2 rounded-xl bg-[#E9D3C9]/40 text-[#A4002B]">
+            <div className="p-2 rounded-xl bg-[#E9D3C9]/40 dark:bg-[#450014] text-[#A4002B] dark:text-[#FAF5F2]">
               <ShieldCheck className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-black text-[#A4002B]">
+          <p className="text-2xl font-black text-[#A4002B] dark:text-white">
             ${stats.activeInEscrow}
           </p>
           <p className="text-[11px] text-[#756A6D] dark:text-[#D5B1A0]">
@@ -131,13 +131,13 @@ export default function ClientDashboard() {
         </div>
 
         <div className="p-5 rounded-2xl bg-white dark:bg-[#30121B] border border-[#E8DAD5] dark:border-[#450014] shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-[#756A6D]">
+          <div className="flex items-center justify-between text-[#756A6D] dark:text-[#D5B1A0]">
             <span className="text-xs font-semibold">Total Applicants</span>
-            <div className="p-2 rounded-xl bg-[#E9D3C9]/40 text-[#64001D]">
+            <div className="p-2 rounded-xl bg-[#E9D3C9]/40 dark:bg-[#450014] text-[#64001D] dark:text-[#FAF5F2]">
               <Users className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-black text-[#A4002B]">
+          <p className="text-2xl font-black text-[#A4002B] dark:text-white">
             {stats.totalApplicantsCount}
           </p>
           <p className="text-[11px] text-[#756A6D] dark:text-[#D5B1A0]">
@@ -146,13 +146,13 @@ export default function ClientDashboard() {
         </div>
 
         <div className="p-5 rounded-2xl bg-white dark:bg-[#30121B] border border-[#E8DAD5] dark:border-[#450014] shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-[#756A6D]">
+          <div className="flex items-center justify-between text-[#756A6D] dark:text-[#D5B1A0]">
             <span className="text-xs font-semibold">Posted Projects</span>
-            <div className="p-2 rounded-xl bg-[#E9D3C9]/40 text-[#A4002B]">
+            <div className="p-2 rounded-xl bg-[#E9D3C9]/40 dark:bg-[#450014] text-[#A4002B] dark:text-[#FAF5F2]">
               <Briefcase className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-black text-[#A4002B]">
+          <p className="text-2xl font-black text-[#A4002B] dark:text-white">
             {stats.totalProjectsCount}
           </p>
           <p className="text-[11px] text-[#756A6D] dark:text-[#D5B1A0]">
@@ -169,10 +169,10 @@ export default function ClientDashboard() {
         <div className="lg:col-span-2 bg-white dark:bg-[#30121B] rounded-3xl border border-[#E8DAD5] dark:border-[#450014] p-6 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-bold text-[#292126] dark:text-white flex items-center gap-2">
-              <TrendingUp className="w-4 h-4 text-[#A4002B]" />
+              <TrendingUp className="w-4 h-4 text-[#A4002B] dark:text-[#D5B1A0]" />
               Project Expenditure Over Time
             </h2>
-            <Link to="/client/payments" className="text-xs text-[#A4002B] font-semibold hover:underline">
+            <Link to="/client/payments" className="text-xs text-[#A4002B] dark:text-[#D5B1A0] font-semibold hover:underline">
               View Payments
             </Link>
           </div>
@@ -282,7 +282,7 @@ export default function ClientDashboard() {
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs">
                   <span className={`px-2.5 py-0.5 rounded-full font-bold ${
-                    proj.status === 'Open' ? 'bg-emerald-50 text-emerald-600' : 'bg-primary-50 text-primary-600'
+                    proj.status === 'Open' ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400' : 'bg-primary-50 dark:bg-primary-950/50 text-primary-600 dark:text-primary-400'
                   }`}>
                     ● {proj.status}
                   </span>
@@ -294,18 +294,18 @@ export default function ClientDashboard() {
                 <h3 className="font-bold text-slate-900 dark:text-white text-base">
                   {proj.title}
                 </h3>
-                <p className="text-xs text-slate-500 line-clamp-2">
+                <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">
                   {proj.description}
                 </p>
               </div>
 
               <div className="pt-4 mt-3 border-t border-slate-200/60 dark:border-slate-800 flex items-center justify-between text-xs">
-                <span className="text-slate-500">
+                <span className="text-slate-500 dark:text-slate-400">
                   {proj.proposals_count || 0} proposals received
                 </span>
                 <Link
                   to="/client/applications"
-                  className="text-primary-600 font-semibold hover:underline"
+                  className="text-primary-600 dark:text-primary-400 font-semibold hover:underline"
                 >
                   View Applicants →
                 </Link>

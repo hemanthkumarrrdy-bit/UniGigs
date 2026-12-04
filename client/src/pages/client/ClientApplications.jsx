@@ -68,7 +68,7 @@ export default function ClientApplications() {
       case 'Rejected':
         return <span className="px-3 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-600">✕ Rejected</span>;
       case 'Withdrawn':
-        return <span className="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-500">Withdrawn</span>;
+        return <span className="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300">Withdrawn</span>;
       default:
         return <span className="px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-600">New Submission</span>;
     }
@@ -98,7 +98,7 @@ export default function ClientApplications() {
           <h3 className="text-base font-bold text-slate-900 dark:text-white">
             No applicant proposals yet
           </h3>
-          <p className="text-xs text-slate-500 max-w-sm mx-auto">
+          <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
             Proposals from interested student freelancers will appear here for review.
           </p>
         </div>
@@ -150,7 +150,7 @@ export default function ClientApplications() {
 
               {/* Proposal Cover Letter */}
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/50 space-y-1.5 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
-                <div className="flex items-center justify-between text-[11px] text-slate-500 font-semibold mb-1">
+                <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-semibold mb-1">
                   <span>Target Project: <strong className="text-slate-800 dark:text-slate-200">{app.project?.title}</strong></span>
                   <span>Bid: <strong className="text-emerald-600 dark:text-emerald-400 font-bold">${app.bid_amount}</strong> ({app.estimated_duration})</span>
                 </div>

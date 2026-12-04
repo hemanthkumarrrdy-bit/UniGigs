@@ -65,3 +65,44 @@
     @apply border border-[#A4002B] text-[#A4002B] hover:bg-[#FAF5F2] font-semibold transition-all duration-200 rounded-xl px-5 py-2.5 inline-flex items-center justify-center gap-2;
   }
 }
+
+/* 3D Category Card Animations */
+@keyframes categoryFloat3D {
+  0%, 100% {
+    transform: perspective(1000px) translate3d(0, 0px, 0px) rotateX(0deg) rotateY(0deg);
+  }
+  33% {
+    transform: perspective(1000px) translate3d(0, -6px, 12px) rotateX(3deg) rotateY(-3deg);
+  }
+  66% {
+    transform: perspective(1000px) translate3d(0, -3px, 6px) rotateX(-2.5deg) rotateY(3deg);
+  }
+}
+
+@keyframes categoryEnter3D {
+  0% {
+    opacity: 0;
+    transform: perspective(1000px) translate3d(0, 24px, -40px) rotateX(18deg) rotateY(-10deg) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1000px) translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) scale(1);
+  }
+}
+
+.animate-category-float-3d {
+  animation: categoryFloat3D 6s ease-in-out infinite;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.animate-category-enter-3d {
+  animation: categoryEnter3D 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-category-float-3d,
+  .animate-category-enter-3d {
+    animation: none !important;
+  }
+}

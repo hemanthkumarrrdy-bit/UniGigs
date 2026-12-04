@@ -55,7 +55,7 @@ export default function AdminDisputes() {
             <h3 className="font-bold text-slate-900 dark:text-white text-base">
               Zero Active Disputes
             </h3>
-            <p className="text-xs text-slate-500 max-w-sm mx-auto">
+            <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
               All project contracts and escrow disbursements are running smoothly without conflicts.
             </p>
           </div>
@@ -70,14 +70,14 @@ export default function AdminDisputes() {
                   <span className="font-bold text-slate-900 dark:text-white">
                     Dispute #{d.id.substring(d.id.length - 6)}
                   </span>
-                  <span className="px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-600 font-bold">
+                  <span className="px-2.5 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-300 font-bold">
                     {d.status}
                   </span>
                 </div>
                 <p className="text-xs text-slate-700 dark:text-slate-300">
                   <strong>Reason:</strong> {d.reason}
                 </p>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   {d.description}
                 </p>
                 {d.status !== 'Resolved' && (

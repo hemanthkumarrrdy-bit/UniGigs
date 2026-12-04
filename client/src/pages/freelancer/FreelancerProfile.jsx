@@ -189,7 +189,7 @@ export default function FreelancerProfile() {
 
         <div className="space-y-2 text-center sm:text-left">
           <h2 className="text-sm font-bold text-slate-900 dark:text-white">Profile Photo</h2>
-          <p className="text-xs text-slate-500">PNG, JPG, or WEBP up to 5MB.</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">PNG, JPG, or WEBP up to 5MB.</p>
           <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-semibold cursor-pointer">
             <Upload className="w-3.5 h-3.5 text-primary-500" />
             Change Photo

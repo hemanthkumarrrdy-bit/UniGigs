@@ -141,7 +141,7 @@ export default function ResetPasswordPage() {
               Email address
             </label>
             <div className="relative">
-              <Mail className="w-4 h-4 text-[#756A6D] absolute left-3.5 top-3" />
+              <Mail className="w-4 h-4 text-[#756A6D] dark:text-[#D5B1A0] absolute left-3.5 top-3" />
               <input
                 id="reset-email"
                 type="email"
@@ -160,7 +160,7 @@ export default function ResetPasswordPage() {
               6-digit reset code
             </label>
             <div className="relative">
-              <KeyRound className="w-4 h-4 text-[#756A6D] absolute left-3.5 top-3" />
+              <KeyRound className="w-4 h-4 text-[#756A6D] dark:text-[#D5B1A0] absolute left-3.5 top-3" />
               <input
                 id="reset-code"
                 type="text"
@@ -182,7 +182,7 @@ export default function ResetPasswordPage() {
               New password
             </label>
             <div className="relative">
-              <Lock className="w-4 h-4 text-[#756A6D] absolute left-3.5 top-3" />
+              <Lock className="w-4 h-4 text-[#756A6D] dark:text-[#D5B1A0] absolute left-3.5 top-3" />
               <input
                 id="reset-password"
                 type={showPassword ? 'text' : 'password'}
@@ -197,7 +197,7 @@ export default function ResetPasswordPage() {
                 type="button"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-3 text-[#756A6D] hover:text-[#292126]"
+                className="absolute right-3 top-3 text-[#756A6D] dark:text-[#D5B1A0] hover:text-[#292126] dark:hover:text-white"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -209,7 +209,7 @@ export default function ResetPasswordPage() {
               Confirm new password
             </label>
             <div className="relative">
-              <Lock className="w-4 h-4 text-[#756A6D] absolute left-3.5 top-3" />
+              <Lock className="w-4 h-4 text-[#756A6D] dark:text-[#D5B1A0] absolute left-3.5 top-3" />
               <input
                 id="reset-confirm"
                 type={showConfirmPassword ? 'text' : 'password'}
@@ -224,7 +224,7 @@ export default function ResetPasswordPage() {
                 type="button"
                 aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute right-3 top-3 text-[#756A6D] hover:text-[#292126]"
+                className="absolute right-3 top-3 text-[#756A6D] dark:text-[#D5B1A0] hover:text-[#292126] dark:hover:text-white"
               >
                 {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>

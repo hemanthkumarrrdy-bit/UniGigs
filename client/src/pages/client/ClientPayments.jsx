@@ -153,7 +153,7 @@ export default function ClientPayments() {
           <p className="text-3xl font-black text-primary-600 dark:text-primary-400">
             ${stats.activeInEscrow}
           </p>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">
             Allocated to active in-progress contracts
           </p>
         </div>
@@ -163,7 +163,7 @@ export default function ClientPayments() {
           <p className="text-3xl font-black text-slate-900 dark:text-white">
             {payments.length}
           </p>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">
             Complete transaction records
           </p>
         </div>
@@ -181,7 +181,7 @@ export default function ClientPayments() {
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 dark:bg-slate-900/50 text-slate-500 uppercase tracking-wider font-semibold border-b border-slate-200 dark:border-slate-700">
+            <thead className="bg-slate-50 dark:bg-slate-900/50 text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold border-b border-slate-200 dark:border-slate-700">
               <tr>
                 <th className="px-6 py-3.5">Contract / Project</th>
                 <th className="px-6 py-3.5">Freelancer</th>
@@ -211,7 +211,7 @@ export default function ClientPayments() {
                     <td className="px-6 py-4 font-extrabold text-slate-900 dark:text-white">
                       ${p.amount}
                     </td>
-                    <td className="px-6 py-4 uppercase font-mono text-[11px] text-slate-500">
+                    <td className="px-6 py-4 uppercase font-mono text-[11px] text-slate-500 dark:text-slate-400">
                       {p.payment_method}
                     </td>
                     <td className="px-6 py-4 font-mono text-[11px] text-slate-400">

@@ -155,7 +155,7 @@ export default function ClientContractDetail() {
     return (
       <div className="max-w-4xl mx-auto px-4 py-20 text-center">
         <Loader2 className="w-8 h-8 animate-spin text-primary-600 mx-auto" />
-        <p className="text-xs text-slate-500 mt-2">Loading contract...</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">Loading contract...</p>
       </div>
     );
   }
@@ -176,7 +176,7 @@ export default function ClientContractDetail() {
       
       <Link
         to="/client/contracts"
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors"
+        className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
       >
         <ArrowLeft className="w-4 h-4" />
         Back to Contracts
@@ -344,7 +344,7 @@ export default function ClientContractDetail() {
             ))}
           </div>
         ) : (
-          <p className="text-xs text-slate-500 text-center py-6">
+          <p className="text-xs text-slate-500 dark:text-slate-400 text-center py-6">
             Freelancer has not submitted deliverables yet. You can chat with them anytime to coordinate.
           </p>
         )}
@@ -357,7 +357,7 @@ export default function ClientContractDetail() {
             <h3 className="text-base font-bold text-slate-900 dark:text-white">
               Request Deliverable Revision
             </h3>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               Provide constructive feedback to guide the freelancer on what changes are needed.
             </p>
 
@@ -398,7 +398,7 @@ export default function ClientContractDetail() {
             <h3 className="text-base font-bold text-slate-900 dark:text-white">
               Rate & Review Freelancer
             </h3>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               Leave feedback for {contract.freelancer?.full_name} to celebrate their work!
             </p>
 

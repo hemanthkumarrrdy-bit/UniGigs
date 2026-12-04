@@ -23,7 +23,7 @@ export default function DashboardLayout() {
           <div className="flex items-center gap-3">
             <button
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-2 rounded-lg text-[#756A6D] hover:bg-[#FAF5F2] dark:hover:bg-[#1D0B11]"
+              className="lg:hidden p-2 rounded-lg text-[#756A6D] dark:text-[#D5B1A0] hover:bg-[#FAF5F2] dark:hover:bg-[#1D0B11]"
             >
               <Menu className="w-5 h-5" />
             </button>

@@ -92,7 +92,7 @@ export default function FreelancerProfilePage() {
       {/* Back button */}
       <Link
         to="/freelancers"
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#756A6D] hover:text-[#A4002B] dark:hover:text-white transition-colors"
+        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#756A6D] dark:text-[#D5B1A0] hover:text-[#A4002B] dark:hover:text-white transition-colors"
       >
         <ArrowLeft className="w-4 h-4" />
         Back to Freelancers
@@ -130,7 +130,7 @@ export default function FreelancerProfilePage() {
 
               <div className="flex flex-wrap items-center gap-3 text-xs text-[#756A6D] dark:text-[#D5B1A0] pt-1">
                 <span className="flex items-center gap-1 font-medium">
-                  <GraduationCap className="w-4 h-4 text-[#A4002B]" />
+                  <GraduationCap className="w-4 h-4 text-[#A4002B] dark:text-[#D5B1A0]" />
                   {freelancer.college}
                 </span>
                 <span>•</span>
@@ -154,7 +154,7 @@ export default function FreelancerProfilePage() {
               </span>
               <span className="text-2xl font-black text-[#A4002B] dark:text-white">
                 ${freelancer.hourly_rate}
-                <span className="text-xs font-normal text-[#756A6D]">/hr</span>
+                <span className="text-xs font-normal text-[#756A6D] dark:text-[#D5B1A0]">/hr</span>
               </span>
             </div>
 
@@ -215,12 +215,12 @@ export default function FreelancerProfilePage() {
               <p className="text-[#756A6D] dark:text-[#D5B1A0]">
                 {freelancer.college}
               </p>
-              <p className="text-[#756A6D]">
+              <p className="text-[#756A6D] dark:text-[#D5B1A0]">
                 Expected Graduation: {freelancer.graduation_year || 2026}
               </p>
               {freelancer.languages && (
                 <p className="pt-2 text-[#292126] dark:text-[#FAF5F2]">
-                  <strong className="text-[#A4002B]">Languages:</strong> {freelancer.languages}
+                  <strong className="text-[#A4002B] dark:text-[#D5B1A0]">Languages:</strong> {freelancer.languages}
                 </p>
               )}
             </div>
@@ -236,11 +236,11 @@ export default function FreelancerProfilePage() {
                 href={freelancer.github_url}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-2.5 text-xs text-[#292126] dark:text-[#FAF5F2] hover:text-[#A4002B]"
+                className="flex items-center gap-2.5 text-xs text-[#292126] dark:text-[#FAF5F2] hover:text-[#A4002B] dark:hover:text-[#D5B1A0]"
               >
-                <Github className="w-4 h-4 text-[#A4002B]" />
+                <Github className="w-4 h-4 text-[#A4002B] dark:text-[#D5B1A0]" />
                 <span>GitHub Profile</span>
-                <ExternalLink className="w-3 h-3 ml-auto text-[#756A6D]" />
+                <ExternalLink className="w-3 h-3 ml-auto text-[#756A6D] dark:text-[#D5B1A0]" />
               </a>
             )}
             {freelancer.linkedin_url && (
@@ -248,11 +248,11 @@ export default function FreelancerProfilePage() {
                 href={freelancer.linkedin_url}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-2.5 text-xs text-[#292126] dark:text-[#FAF5F2] hover:text-[#A4002B]"
+                className="flex items-center gap-2.5 text-xs text-[#292126] dark:text-[#FAF5F2] hover:text-[#A4002B] dark:hover:text-[#D5B1A0]"
               >
-                <Linkedin className="w-4 h-4 text-[#A4002B]" />
+                <Linkedin className="w-4 h-4 text-[#A4002B] dark:text-[#D5B1A0]" />
                 <span>LinkedIn Profile</span>
-                <ExternalLink className="w-3 h-3 ml-auto text-[#756A6D]" />
+                <ExternalLink className="w-3 h-3 ml-auto text-[#756A6D] dark:text-[#D5B1A0]" />
               </a>
             )}
             {freelancer.website_url && (
@@ -260,11 +260,11 @@ export default function FreelancerProfilePage() {
                 href={freelancer.website_url}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-2.5 text-xs text-[#292126] dark:text-[#FAF5F2] hover:text-[#A4002B]"
+                className="flex items-center gap-2.5 text-xs text-[#292126] dark:text-[#FAF5F2] hover:text-[#A4002B] dark:hover:text-[#D5B1A0]"
               >
-                <Globe className="w-4 h-4 text-[#A4002B]" />
+                <Globe className="w-4 h-4 text-[#A4002B] dark:text-[#D5B1A0]" />
                 <span>Personal Website</span>
-                <ExternalLink className="w-3 h-3 ml-auto text-[#756A6D]" />
+                <ExternalLink className="w-3 h-3 ml-auto text-[#756A6D] dark:text-[#D5B1A0]" />
               </a>
             )}
             {freelancer.resume_url && (
@@ -289,7 +289,7 @@ export default function FreelancerProfilePage() {
           <div className="bg-white dark:bg-[#30121B] rounded-3xl border border-[#E8DAD5] dark:border-[#450014] p-6 sm:p-8 space-y-6 shadow-sm">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-bold text-[#292126] dark:text-white flex items-center gap-2">
-                <FolderKanban className="w-5 h-5 text-[#A4002B]" />
+                <FolderKanban className="w-5 h-5 text-[#A4002B] dark:text-[#D5B1A0]" />
                 Featured Portfolio Projects ({freelancer.portfolio?.length || 0})
               </h2>
             </div>
@@ -319,7 +319,7 @@ export default function FreelancerProfilePage() {
                       </div>
 
                       <div className="pt-2 border-t border-[#E8DAD5] dark:border-[#450014] flex items-center justify-between text-xs">
-                        <span className="text-[11px] text-[#756A6D] truncate max-w-[150px]">
+                        <span className="text-[11px] text-[#756A6D] dark:text-[#D5B1A0] truncate max-w-[150px]">
                           {proj.technologies}
                         </span>
                         {proj.project_url && (
@@ -338,7 +338,7 @@ export default function FreelancerProfilePage() {
                 ))}
               </div>
             ) : (
-              <p className="text-xs text-[#756A6D] text-center py-6">
+              <p className="text-xs text-[#756A6D] dark:text-[#D5B1A0] text-center py-6">
                 No portfolio items published yet.
               </p>
             )}
@@ -375,14 +375,14 @@ export default function FreelancerProfilePage() {
                     <p className="text-xs text-[#756A6D] dark:text-[#D5B1A0] leading-relaxed italic">
                       "{rev.comment}"
                     </p>
-                    <span className="text-[10px] text-[#756A6D] block">
+                    <span className="text-[10px] text-[#756A6D] dark:text-[#D5B1A0] block">
                       Verified Completed Contract • {new Date(rev.created_at).toLocaleDateString()}
                     </span>
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="text-xs text-[#756A6D] text-center py-6">
+              <p className="text-xs text-[#756A6D] dark:text-[#D5B1A0] text-center py-6">
                 No client reviews yet. Hire this talent to leave the first review!
               </p>
             )}

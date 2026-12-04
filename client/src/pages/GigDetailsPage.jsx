@@ -147,19 +147,19 @@ export default function GigDetailsPage() {
       
       {/* Breadcrumb / Back button */}
       <div className="flex items-center gap-2 text-xs text-[#756A6D] dark:text-[#D5B1A0]">
-        <Link to="/" className="hover:text-[#A4002B]">Home</Link>
+        <Link to="/" className="hover:text-[#A4002B] dark:hover:text-white">Home</Link>
         <span>/</span>
-        <Link to="/gigs" className="hover:text-[#A4002B]">Explore Gigs</Link>
+        <Link to="/gigs" className="hover:text-[#A4002B] dark:hover:text-white">Explore Gigs</Link>
         <span>/</span>
         {project.category?.slug && (
           <>
-            <Link to={`/gigs?category=${project.category.slug}`} className="hover:text-[#A4002B]">
+            <Link to={`/gigs?category=${project.category.slug}`} className="hover:text-[#A4002B] dark:hover:text-white">
               {project.category.name}
             </Link>
             <span>/</span>
           </>
         )}
-        <span className="font-semibold text-[#A4002B] truncate max-w-xs">{project.title}</span>
+        <span className="font-semibold text-[#A4002B] dark:text-white truncate max-w-xs">{project.title}</span>
       </div>
 
       {/* Main Project Details Grid */}
@@ -193,15 +193,15 @@ export default function GigDetailsPage() {
             {/* Meta Row */}
             <div className="flex flex-wrap items-center gap-6 text-xs text-[#756A6D] dark:text-[#D5B1A0] py-3.5 border-y border-[#E8DAD5] dark:border-[#450014]">
               <span className="flex items-center gap-1.5">
-                <Clock className="w-4 h-4 text-[#A4002B]" />
+                <Clock className="w-4 h-4 text-[#A4002B] dark:text-[#D5B1A0]" />
                 Duration: <strong className="text-[#292126] dark:text-white font-bold">{project.project_duration || 'Flexible'}</strong>
               </span>
               <span className="flex items-center gap-1.5">
-                <Users className="w-4 h-4 text-[#A4002B]" />
+                <Users className="w-4 h-4 text-[#A4002B] dark:text-[#D5B1A0]" />
                 Applicants: <strong className="text-[#292126] dark:text-white font-bold">{project.proposals_count || 0}</strong>
               </span>
               <span className="flex items-center gap-1.5">
-                <Calendar className="w-4 h-4 text-[#A4002B]" />
+                <Calendar className="w-4 h-4 text-[#A4002B] dark:text-[#D5B1A0]" />
                 Posted: <strong className="text-[#292126] dark:text-white font-bold">{new Date(project.created_at).toLocaleDateString()}</strong>
               </span>
             </div>
@@ -250,13 +250,13 @@ export default function GigDetailsPage() {
                 <span className="text-3xl font-black text-[#A4002B] dark:text-white">
                   ${project.budget}
                 </span>
-                <span className="text-xs text-[#756A6D] capitalize">
+                <span className="text-xs text-[#756A6D] dark:text-[#D5B1A0] capitalize">
                   ({project.payment_type || 'fixed'} price)
                 </span>
               </div>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-[#258451]/10 border border-[#258451]/20 text-xs text-[#258451] flex items-center gap-2.5">
+            <div className="p-3.5 rounded-2xl bg-[#258451]/10 border border-[#258451]/20 text-xs text-[#258451] dark:text-[#4ADE80] flex items-center gap-2.5">
               <ShieldCheck className="w-5 h-5 shrink-0" />
               <span>Project funds are secured in UniGigs contract escrow until milestone approval.</span>
             </div>
@@ -346,7 +346,7 @@ export default function GigDetailsPage() {
               </div>
               <button
                 onClick={() => setShowApplyModal(false)}
-                className="text-[#756A6D] hover:text-[#A4002B] text-sm p-1 rounded-lg"
+                className="text-[#756A6D] dark:text-[#D5B1A0] hover:text-[#A4002B] dark:hover:text-white text-sm p-1 rounded-lg"
               >
                 ✕
               </button>

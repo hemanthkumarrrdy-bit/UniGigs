@@ -84,7 +84,7 @@ export default function FreelancerContractDetail() {
     return (
       <div className="max-w-4xl mx-auto px-4 py-20 text-center">
         <Loader2 className="w-8 h-8 animate-spin text-primary-600 mx-auto" />
-        <p className="text-xs text-slate-500 mt-2">Loading contract details...</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">Loading contract details...</p>
       </div>
     );
   }
@@ -105,7 +105,7 @@ export default function FreelancerContractDetail() {
       
       <Link
         to="/freelancer/contracts"
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors"
+        className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
       >
         <ArrowLeft className="w-4 h-4" />
         Back to Contracts
@@ -263,7 +263,7 @@ export default function FreelancerContractDetail() {
             ))}
           </div>
         ) : (
-          <p className="text-xs text-slate-500 text-center py-6">
+          <p className="text-xs text-slate-500 dark:text-slate-400 text-center py-6">
             No work deliverables submitted yet. Click "Submit Work Deliverable" when ready.
           </p>
         )}
@@ -278,7 +278,7 @@ export default function FreelancerContractDetail() {
               <h3 className="text-lg font-bold text-slate-900 dark:text-white">
                 Submit Deliverable for Review
               </h3>
-              <button onClick={() => setSubmitModalOpen(false)} className="text-slate-400 hover:text-slate-700">
+              <button onClick={() => setSubmitModalOpen(false)} className="text-slate-400 hover:text-slate-700 dark:hover:text-white">
                 ✕
               </button>
             </div>
@@ -287,7 +287,7 @@ export default function FreelancerContractDetail() {
               <div className="p-8 text-center space-y-3">
                 <CheckCircle2 className="w-12 h-12 text-emerald-500 mx-auto" />
                 <h4 className="text-lg font-bold text-slate-900 dark:text-white">Deliverable Sent!</h4>
-                <p className="text-xs text-slate-500">The client will review your submission and release milestone funds.</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">The client will review your submission and release milestone funds.</p>
               </div>
             ) : (
               <form onSubmit={handleSubmitDeliverable} className="space-y-4">
@@ -345,7 +345,7 @@ export default function FreelancerContractDetail() {
                   <input
                     type="file"
                     onChange={(e) => setDeliverableFile(e.target.files[0])}
-                    className="text-xs text-slate-500"
+                    className="text-xs text-slate-500 dark:text-slate-400"
                   />
                 </div>
 

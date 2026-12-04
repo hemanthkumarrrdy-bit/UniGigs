@@ -78,7 +78,7 @@ export default function Navbar() {
                 <Briefcase className="w-5 h-5 text-white" />
               </div>
               <div className="flex flex-col">
-                <span className="text-xl font-bold tracking-tight text-[#A4002B]">
+                <span className="text-xl font-bold tracking-tight text-[#A4002B] dark:text-[#FAF5F2]">
                   UniGigs
                 </span>
                 <span className="text-[10px] uppercase tracking-wider text-[#756A6D] dark:text-[#D5B1A0] font-semibold -mt-1">
@@ -93,8 +93,8 @@ export default function Navbar() {
                 to="/gigs"
                 className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                   location.pathname === '/gigs'
-                    ? 'text-[#A4002B] bg-[#FAF5F2] dark:bg-[#1D0B11] font-semibold'
-                    : 'text-[#756A6D] dark:text-[#D5B1A0] hover:text-[#A4002B] hover:bg-[#FAF5F2] dark:hover:bg-[#1D0B11]'
+                    ? 'text-[#A4002B] dark:text-white bg-[#FAF5F2] dark:bg-[#1D0B11] font-semibold'
+                    : 'text-[#756A6D] dark:text-[#D5B1A0] hover:text-[#A4002B] dark:hover:text-white hover:bg-[#FAF5F2] dark:hover:bg-[#1D0B11]'
                 }`}
               >
                 Explore Gigs
@@ -103,8 +103,8 @@ export default function Navbar() {
                 to="/freelancers"
                 className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                   location.pathname === '/freelancers'
-                    ? 'text-[#A4002B] bg-[#FAF5F2] dark:bg-[#1D0B11] font-semibold'
-                    : 'text-[#756A6D] dark:text-[#D5B1A0] hover:text-[#A4002B] hover:bg-[#FAF5F2] dark:hover:bg-[#1D0B11]'
+                    ? 'text-[#A4002B] dark:text-white bg-[#FAF5F2] dark:bg-[#1D0B11] font-semibold'
+                    : 'text-[#756A6D] dark:text-[#D5B1A0] hover:text-[#A4002B] dark:hover:text-white hover:bg-[#FAF5F2] dark:hover:bg-[#1D0B11]'
                 }`}
               >
                 Find Freelancers
@@ -113,8 +113,8 @@ export default function Navbar() {
                 to="/how-it-works"
                 className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                   location.pathname === '/how-it-works'
-                    ? 'text-[#A4002B] bg-[#FAF5F2] dark:bg-[#1D0B11] font-semibold'
-                    : 'text-[#756A6D] dark:text-[#D5B1A0] hover:text-[#A4002B] hover:bg-[#FAF5F2] dark:hover:bg-[#1D0B11]'
+                    ? 'text-[#A4002B] dark:text-white bg-[#FAF5F2] dark:bg-[#1D0B11] font-semibold'
+                    : 'text-[#756A6D] dark:text-[#D5B1A0] hover:text-[#A4002B] dark:hover:text-white hover:bg-[#FAF5F2] dark:hover:bg-[#1D0B11]'
                 }`}
               >
                 How It Works
@@ -227,7 +227,7 @@ export default function Navbar() {
                       alt={user?.full_name}
                       className="w-8 h-8 rounded-full object-cover ring-2 ring-primary-500"
                     />
-                    <ChevronDown className="w-4 h-4 text-slate-500 hidden sm:block" />
+                    <ChevronDown className="w-4 h-4 text-slate-500 dark:text-[#D5B1A0] hidden sm:block" />
                   </button>
 
                   {userDropdownOpen && (
@@ -278,7 +278,7 @@ export default function Navbar() {
               <div className="flex items-center gap-2">
                 <Link
                   to="/login"
-                  className="px-3.5 py-2 rounded-xl text-sm font-medium text-[#292126] dark:text-[#FAF5F2] hover:text-[#A4002B] hover:bg-[#FAF5F2] dark:hover:bg-[#1D0B11] transition-colors"
+                  className="px-3.5 py-2 rounded-xl text-sm font-medium text-[#292126] dark:text-[#FAF5F2] hover:text-[#A4002B] dark:hover:text-white hover:bg-[#FAF5F2] dark:hover:bg-[#1D0B11] transition-colors"
                 >
                   Log In
                 </Link>
@@ -300,7 +300,7 @@ export default function Navbar() {
             {/* Mobile menu trigger */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="md:hidden p-2 rounded-lg text-slate-500 dark:text-[#D5B1A0] hover:bg-slate-100 dark:hover:bg-slate-800"
             >
               {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>

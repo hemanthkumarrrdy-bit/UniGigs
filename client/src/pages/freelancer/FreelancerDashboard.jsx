@@ -124,29 +124,29 @@ export default function FreelancerDashboard() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         
         <div className="p-5 rounded-2xl bg-white dark:bg-[#30121B] border border-[#E8DAD5] dark:border-[#450014] shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-[#756A6D]">
+          <div className="flex items-center justify-between text-[#756A6D] dark:text-[#D5B1A0]">
             <span className="text-xs font-semibold">Total Earnings</span>
-            <div className="p-2 rounded-xl bg-[#E9D3C9]/40 text-[#A4002B]">
+            <div className="p-2 rounded-xl bg-[#E9D3C9]/40 dark:bg-[#450014] text-[#A4002B] dark:text-[#FAF5F2]">
               <DollarSign className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-black text-[#A4002B]">
+          <p className="text-2xl font-black text-[#A4002B] dark:text-white">
             ${stats.totalEarnings}
           </p>
-          <p className="text-[11px] text-[#258451] font-medium flex items-center gap-1">
+          <p className="text-[11px] text-[#258451] dark:text-[#4ADE80] font-medium flex items-center gap-1">
             <TrendingUp className="w-3.5 h-3.5" />
             95% student payout rate
           </p>
         </div>
 
         <div className="p-5 rounded-2xl bg-white dark:bg-[#30121B] border border-[#E8DAD5] dark:border-[#450014] shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-[#756A6D]">
+          <div className="flex items-center justify-between text-[#756A6D] dark:text-[#D5B1A0]">
             <span className="text-xs font-semibold">In Escrow (Pending)</span>
-            <div className="p-2 rounded-xl bg-[#E9D3C9]/40 text-[#A4002B]">
+            <div className="p-2 rounded-xl bg-[#E9D3C9]/40 dark:bg-[#450014] text-[#A4002B] dark:text-[#FAF5F2]">
               <Briefcase className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-black text-[#A4002B]">
+          <p className="text-2xl font-black text-[#A4002B] dark:text-white">
             ${stats.inEscrow}
           </p>
           <p className="text-[11px] text-[#756A6D] dark:text-[#D5B1A0]">
@@ -155,13 +155,13 @@ export default function FreelancerDashboard() {
         </div>
 
         <div className="p-5 rounded-2xl bg-white dark:bg-[#30121B] border border-[#E8DAD5] dark:border-[#450014] shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-[#756A6D]">
+          <div className="flex items-center justify-between text-[#756A6D] dark:text-[#D5B1A0]">
             <span className="text-xs font-semibold">Proposals Submitted</span>
-            <div className="p-2 rounded-xl bg-[#E9D3C9]/40 text-[#64001D]">
+            <div className="p-2 rounded-xl bg-[#E9D3C9]/40 dark:bg-[#450014] text-[#64001D] dark:text-[#FAF5F2]">
               <FileText className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-black text-[#A4002B]">
+          <p className="text-2xl font-black text-[#A4002B] dark:text-white">
             {stats.totalApplicationsCount}
           </p>
           <p className="text-[11px] text-[#756A6D] dark:text-[#D5B1A0]">
@@ -170,13 +170,13 @@ export default function FreelancerDashboard() {
         </div>
 
         <div className="p-5 rounded-2xl bg-white dark:bg-[#30121B] border border-[#E8DAD5] dark:border-[#450014] shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-[#756A6D]">
+          <div className="flex items-center justify-between text-[#756A6D] dark:text-[#D5B1A0]">
             <span className="text-xs font-semibold">Active Projects</span>
-            <div className="p-2 rounded-xl bg-[#E9D3C9]/40 text-[#A4002B]">
+            <div className="p-2 rounded-xl bg-[#E9D3C9]/40 dark:bg-[#450014] text-[#A4002B] dark:text-[#FAF5F2]">
               <FolderKanban className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-black text-[#A4002B]">
+          <p className="text-2xl font-black text-[#A4002B] dark:text-white">
             {stats.activeContractsCount}
           </p>
           <p className="text-[11px] text-[#756A6D] dark:text-[#D5B1A0]">
@@ -193,10 +193,10 @@ export default function FreelancerDashboard() {
         <div className="lg:col-span-2 bg-white dark:bg-[#30121B] rounded-3xl border border-[#E8DAD5] dark:border-[#450014] p-6 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-bold text-[#292126] dark:text-white flex items-center gap-2">
-              <TrendingUp className="w-4 h-4 text-[#A4002B]" />
+              <TrendingUp className="w-4 h-4 text-[#A4002B] dark:text-[#D5B1A0]" />
               Earnings Trajectory
             </h2>
-            <Link to="/freelancer/earnings" className="text-xs text-[#A4002B] font-semibold hover:underline">
+            <Link to="/freelancer/earnings" className="text-xs text-[#A4002B] dark:text-[#D5B1A0] font-semibold hover:underline">
               View Detailed Ledger
             </Link>
           </div>
@@ -235,7 +235,7 @@ export default function FreelancerDashboard() {
             </div>
 
             {activeContracts.length === 0 ? (
-              <p className="text-xs text-slate-500 text-center py-10">
+              <p className="text-xs text-slate-500 dark:text-slate-400 text-center py-10">
                 No active contracts right now. Apply to gigs to land your next project!
               </p>
             ) : (
@@ -249,7 +249,7 @@ export default function FreelancerDashboard() {
                     <p className="font-bold text-xs text-slate-900 dark:text-white truncate">
                       {c.title}
                     </p>
-                    <div className="flex items-center justify-between text-[11px] text-slate-500 mt-2">
+                    <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 mt-2">
                       <span className="font-semibold text-emerald-600 dark:text-emerald-400">
                         ${c.agreed_budget}
                       </span>
@@ -304,7 +304,7 @@ export default function FreelancerDashboard() {
                   <span className="font-bold text-primary-600 dark:text-primary-400">
                     {gig.matchPercentage}% Skill Match
                   </span>
-                  <span className="text-slate-500 text-[11px] font-semibold">
+                  <span className="text-slate-500 dark:text-slate-300 text-[11px] font-semibold">
                     ${gig.budget}
                   </span>
                 </div>

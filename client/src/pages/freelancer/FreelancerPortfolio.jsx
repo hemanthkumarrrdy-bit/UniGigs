@@ -143,7 +143,7 @@ export default function FreelancerPortfolio() {
           <h3 className="text-base font-bold text-slate-900 dark:text-white">
             No projects in your portfolio yet
           </h3>
-          <p className="text-xs text-slate-500 max-w-sm mx-auto">
+          <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
             Adding verified coursework projects or personal GitHub repositories increases your hire rate by over 300%.
           </p>
           <button
@@ -197,7 +197,7 @@ export default function FreelancerPortfolio() {
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => openEditModal(item)}
-                    className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-700"
+                    className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-700"
                   >
                     <Edit2 className="w-3.5 h-3.5" />
                   </button>
@@ -224,7 +224,7 @@ export default function FreelancerPortfolio() {
               <h3 className="text-lg font-bold text-slate-900 dark:text-white">
                 {editingId ? 'Edit Portfolio Project' : 'Add New Portfolio Project'}
               </h3>
-              <button onClick={() => setModalOpen(false)} className="text-slate-400 hover:text-slate-700">
+              <button onClick={() => setModalOpen(false)} className="text-slate-400 hover:text-slate-700 dark:hover:text-white">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -292,7 +292,7 @@ export default function FreelancerPortfolio() {
                   type="file"
                   accept="image/*"
                   onChange={(e) => setImageFile(e.target.files[0])}
-                  className="text-xs text-slate-500"
+                  className="text-xs text-slate-500 dark:text-slate-400"
                 />
               </div>
 

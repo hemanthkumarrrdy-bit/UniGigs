@@ -69,7 +69,7 @@ export default function AdminSettings() {
             onChange={(e) => setPlatformFee(e.target.value)}
             className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white font-bold"
           />
-          <p className="text-[11px] text-slate-500 mt-1">Default is 5% for student marketplace affordability.</p>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Default is 5% for student marketplace affordability.</p>
         </div>
 
         <div>
@@ -88,7 +88,7 @@ export default function AdminSettings() {
           <label className="flex items-center justify-between cursor-pointer">
             <div>
               <span className="font-bold text-slate-800 dark:text-slate-200 block">AI Intelligent Matching & Proposals</span>
-              <span className="text-slate-500">Enable algorithmic recommendation scoring and LLM proposal assistants</span>
+              <span className="text-slate-500 dark:text-slate-400">Enable algorithmic recommendation scoring and LLM proposal assistants</span>
             </div>
             <input
               type="checkbox"
@@ -101,7 +101,7 @@ export default function AdminSettings() {
           <label className="flex items-center justify-between cursor-pointer">
             <div>
               <span className="font-bold text-slate-800 dark:text-slate-200 block">Maintenance Mode</span>
-              <span className="text-slate-500">Temporarily restrict new user signups for database migrations</span>
+              <span className="text-slate-500 dark:text-slate-400">Temporarily restrict new user signups for database migrations</span>
             </div>
             <input
               type="checkbox"

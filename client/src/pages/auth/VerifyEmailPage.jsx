@@ -108,7 +108,7 @@ export default function VerifyEmailPage() {
         </div>
       ) : (
         <div className="space-y-5">
-          <div className="w-12 h-12 mx-auto rounded-full bg-[#FAF5F2] dark:bg-[#1D0B11] text-[#A4002B] flex items-center justify-center">
+          <div className="w-12 h-12 mx-auto rounded-full bg-[#FAF5F2] dark:bg-[#1D0B11] text-[#A4002B] dark:text-[#D5B1A0] flex items-center justify-center">
             <Mail className="w-6 h-6" />
           </div>
 
@@ -148,7 +148,7 @@ export default function VerifyEmailPage() {
                 Email address
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-[#756A6D] absolute left-3.5 top-3" />
+                <Mail className="w-4 h-4 text-[#756A6D] dark:text-[#D5B1A0] absolute left-3.5 top-3" />
                 <input
                   id="verify-email"
                   type="email"
@@ -167,7 +167,7 @@ export default function VerifyEmailPage() {
                 6-digit verification code
               </label>
               <div className="relative">
-                <KeyRound className="w-4 h-4 text-[#756A6D] absolute left-3.5 top-3" />
+                <KeyRound className="w-4 h-4 text-[#756A6D] dark:text-[#D5B1A0] absolute left-3.5 top-3" />
                 <input
                   id="verify-otp"
                   type="text"

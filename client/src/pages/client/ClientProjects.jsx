@@ -77,7 +77,7 @@ export default function ClientProjects() {
           <h3 className="text-base font-bold text-slate-900 dark:text-white">
             No projects posted yet
           </h3>
-          <p className="text-xs text-slate-500 max-w-sm mx-auto">
+          <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
             Create your first project to begin receiving applications from university talent.
           </p>
           <Link
@@ -124,7 +124,7 @@ export default function ClientProjects() {
 
               {/* Meta row & actions */}
               <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-xs">
-                <div className="flex items-center gap-4 text-slate-500">
+                <div className="flex items-center gap-4 text-slate-500 dark:text-slate-400">
                   <span className="flex items-center gap-1 font-semibold text-primary-600 dark:text-primary-400">
                     <Users className="w-3.5 h-3.5" />
                     {proj.proposals_count || 0} Proposals
@@ -138,7 +138,7 @@ export default function ClientProjects() {
                 <div className="flex items-center gap-3">
                   <Link
                     to={`/gigs/${proj.id}`}
-                    className="text-slate-500 hover:text-slate-900 dark:hover:text-white font-semibold flex items-center gap-1"
+                    className="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-semibold flex items-center gap-1"
                   >
                     Public Page <ExternalLink className="w-3.5 h-3.5" />
                   </Link>

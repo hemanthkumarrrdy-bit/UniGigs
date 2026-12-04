@@ -54,7 +54,7 @@ export default function FreelancerApplications() {
       case 'Rejected':
         return <span className="px-3 py-1 rounded-full text-xs font-bold bg-rose-50 dark:bg-rose-950/40 text-rose-600">✕ Rejected</span>;
       case 'Withdrawn':
-        return <span className="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">Withdrawn</span>;
+        return <span className="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300">Withdrawn</span>;
       default:
         return <span className="px-3 py-1 rounded-full text-xs font-bold bg-blue-50 dark:bg-blue-950/40 text-blue-600">Submitted</span>;
     }
@@ -84,7 +84,7 @@ export default function FreelancerApplications() {
           <h3 className="text-base font-bold text-slate-900 dark:text-white">
             No applications submitted yet
           </h3>
-          <p className="text-xs text-slate-500 max-w-sm mx-auto">
+          <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
             Browse open opportunities and use our AI proposal assistant to apply in minutes.
           </p>
           <Link
@@ -118,7 +118,7 @@ export default function FreelancerApplications() {
               </div>
 
               {/* Meta row */}
-              <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-slate-100 dark:border-slate-700/60 text-xs text-slate-500">
+              <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-slate-100 dark:border-slate-700/60 text-xs text-slate-500 dark:text-slate-400">
                 <div className="flex items-center gap-4">
                   <span>
                     Your Bid: <strong className="text-slate-800 dark:text-slate-200 font-bold">${app.bid_amount}</strong>

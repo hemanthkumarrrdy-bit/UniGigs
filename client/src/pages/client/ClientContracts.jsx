@@ -50,7 +50,7 @@ export default function ClientContracts() {
           <h3 className="text-base font-bold text-slate-900 dark:text-white">
             No hired contracts yet
           </h3>
-          <p className="text-xs text-slate-500 max-w-sm mx-auto">
+          <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
             Review submitted proposals and accept a candidate to initiate an active contract.
           </p>
         </div>
@@ -98,7 +98,7 @@ export default function ClientContracts() {
                     <p className="font-bold text-slate-900 dark:text-white">
                       {c.freelancer?.full_name}
                     </p>
-                    <p className="text-slate-500 text-[11px]">{c.freelancer?.headline}</p>
+                    <p className="text-slate-500 dark:text-slate-400 text-[11px]">{c.freelancer?.headline}</p>
                   </div>
                 </div>
 

@@ -6,6 +6,19 @@ const AuthContext = createContext();
 const PENDING_PROFILE_STORAGE_KEY = 'unigigs_pending_onboarding';
 const inFlightHydrations = new Map();
 
+function isNetworkFailure(err) {
+  if (!err) return false;
+  const msg = String(err.message || err).toLowerCase();
+  return err.statusCode === 0 || err.error === 'NETWORK_ERROR' || msg.includes('failed to fetch') || msg.includes('network request failed');
+}
+
+function formatAuthError(err, fallback) {
+  if (isNetworkFailure(err)) {
+    return 'Unable to reach the InsForge authentication service from this network. Check your internet connection or firewall/SSL proxy settings and try again.';
+  }
+  return err?.message || fallback;
+}
+
 function getPendingOnboarding(email) {
   try {
     const raw = localStorage.getItem(PENDING_PROFILE_STORAGE_KEY);
@@ -80,9 +93,10 @@ async function ensureAndHydrateUser(authUser, explicitOnboarding = null) {
         authUser.profile?.avatar_url ||
         `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(displayName)}`;
 
+      // Use INSERT (not upsert) because authenticated users only have column-restricted UPDATE grants on profiles.
       const { data: insertedProfile, error: insertErr } = await insforge.database
         .from('profiles')
-        .upsert([{
+        .insert([{
           id: userId,
           full_name: displayName,
           email,
@@ -91,24 +105,36 @@ async function ensureAndHydrateUser(authUser, explicitOnboarding = null) {
           avatar_url: avatarUrl,
           is_verified: Boolean(authUser.emailVerified ?? true),
           status: 'active'
-        }], { onConflict: 'id' })
+        }])
         .select()
         .single();
 
       if (insertErr) {
-        throw new Error(insertErr.message || 'Could not initialize user profile');
+        if (insertErr.code === '23505' || (insertErr.message || '').toLowerCase().includes('duplicate')) {
+          const { data: existingProfile, error: fetchErr } = await insforge.database
+            .from('profiles')
+            .select('*')
+            .eq('id', userId)
+            .maybeSingle();
+          if (fetchErr || !existingProfile) {
+            throw new Error(insertErr.message || 'Could not initialize user profile');
+          }
+          profileRow = existingProfile;
+        } else {
+          throw new Error(insertErr.message || 'Could not initialize user profile');
+        }
+      } else {
+        profileRow = insertedProfile;
+
+        await insforge.database.from('notifications').insert([{
+          user_id: userId,
+          title: 'Welcome to UniGigs!',
+          message: `Welcome aboard, ${displayName}! Complete your profile to unlock all opportunities.`,
+          type: 'system',
+          link: requestedRole === 'freelancer' ? '/freelancer/profile' : '/client/profile',
+          is_read: false
+        }]);
       }
-
-      profileRow = insertedProfile;
-
-      await insforge.database.from('notifications').insert([{
-        user_id: userId,
-        title: 'Welcome to UniGigs!',
-        message: `Welcome aboard, ${displayName}! Complete your profile to unlock all opportunities.`,
-        type: 'system',
-        link: requestedRole === 'freelancer' ? '/freelancer/profile' : '/client/profile',
-        is_read: false
-      }]);
 
       clearPendingOnboarding();
     }
@@ -231,6 +257,7 @@ async function ensureAndHydrateUser(authUser, explicitOnboarding = null) {
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [authError, setAuthError] = useState('');
 
   const hydrateAuth = useCallback(async () => {
     try {
@@ -244,12 +271,21 @@ export function AuthProvider({ children }) {
       if (hydrated?.status === 'suspended') {
         await insforge.auth.signOut();
         setUser(null);
+        setAuthError('This account has been suspended by an administrator.');
         return null;
       }
+      setAuthError('');
       setUser(hydrated);
       return hydrated;
     } catch (err) {
-      console.error('Session hydration failed:', err);
+      if (isNetworkFailure(err)) {
+        // Do not surface a blocking error banner on passive guest session checks when the network blocks InsForge.
+        console.warn('Session check skipped due to network error:', err?.message || err);
+        setAuthError('');
+      } else {
+        console.error('Session hydration failed:', err);
+        setAuthError(err.message || 'Failed to complete sign in.');
+      }
       setUser(null);
       return null;
     } finally {
@@ -263,13 +299,19 @@ export function AuthProvider({ children }) {
 
   // 1. Login (Freelancer / Client)
   const login = useCallback(async (email, password) => {
-    const { data, error } = await insforge.auth.signInWithPassword({
-      email: email.trim().toLowerCase(),
-      password
-    });
+    let data;
+    let error;
+    try {
+      ({ data, error } = await insforge.auth.signInWithPassword({
+        email: email.trim().toLowerCase(),
+        password
+      }));
+    } catch (err) {
+      throw new Error(formatAuthError(err, 'Invalid email or password.'));
+    }
 
     if (error) {
-      const errObj = new Error(error.message || 'Invalid email or password.');
+      const errObj = new Error(formatAuthError(error, 'Invalid email or password.'));
       if (error.statusCode === 403 || (error.message || '').toLowerCase().includes('verif')) {
         errObj.code = 'EMAIL_NOT_VERIFIED';
       }
@@ -297,13 +339,19 @@ export function AuthProvider({ children }) {
 
   // 2. Restricted Admin Login
   const adminLogin = useCallback(async (email, password) => {
-    const { data, error } = await insforge.auth.signInWithPassword({
-      email: email.trim().toLowerCase(),
-      password
-    });
+    let data;
+    let error;
+    try {
+      ({ data, error } = await insforge.auth.signInWithPassword({
+        email: email.trim().toLowerCase(),
+        password
+      }));
+    } catch (err) {
+      throw new Error(formatAuthError(err, 'Invalid administrator credentials.'));
+    }
 
     if (error) {
-      throw new Error(error.message || 'Invalid administrator credentials.');
+      throw new Error(formatAuthError(error, 'Invalid administrator credentials.'));
     }
 
     const hydrated = await ensureAndHydrateUser(data.user);
@@ -323,14 +371,23 @@ export function AuthProvider({ children }) {
 
   // 3. OAuth Login (Google / GitHub)
   const loginWithOAuth = useCallback(async (provider, role = 'freelancer') => {
+    setAuthError('');
     savePendingOnboarding({
       role: role === 'client' ? 'client' : 'freelancer'
     });
-    const { error } = await insforge.auth.signInWithOAuth(provider, {
+    const options = {
       redirectTo: `${window.location.origin}/login`
-    });
-    if (error) {
-      throw new Error(error.message || `Could not sign in with ${provider}`);
+    };
+    if (provider === 'google') {
+      options.additionalParams = { prompt: 'select_account' };
+    }
+    try {
+      const { error } = await insforge.auth.signInWithOAuth(provider, options);
+      if (error) {
+        throw new Error(formatAuthError(error, `Could not sign in with ${provider}`));
+      }
+    } catch (err) {
+      throw new Error(formatAuthError(err, `Could not sign in with ${provider}`));
     }
   }, []);
 
@@ -350,14 +407,20 @@ export function AuthProvider({ children }) {
 
     savePendingOnboarding(onboarding);
 
-    const { data, error } = await insforge.auth.signUp({
-      email: cleanEmail,
-      password: formData.password,
-      name: formData.full_name
-    });
+    let data;
+    let error;
+    try {
+      ({ data, error } = await insforge.auth.signUp({
+        email: cleanEmail,
+        password: formData.password,
+        name: formData.full_name
+      }));
+    } catch (err) {
+      throw new Error(formatAuthError(err, 'Registration failed'));
+    }
 
     if (error) {
-      throw new Error(error.message || 'Registration failed');
+      throw new Error(formatAuthError(error, 'Registration failed'));
     }
 
     // If backend requires verification (6-digit code), keep user in verification flow
@@ -393,13 +456,19 @@ export function AuthProvider({ children }) {
   // 5. Verify Email (6-digit OTP code) -> automatically signs user in
   const verifyEmail = useCallback(async ({ email, otp }) => {
     const cleanEmail = String(email).trim().toLowerCase();
-    const { data, error } = await insforge.auth.verifyEmail({
-      email: cleanEmail,
-      otp: String(otp).trim()
-    });
+    let data;
+    let error;
+    try {
+      ({ data, error } = await insforge.auth.verifyEmail({
+        email: cleanEmail,
+        otp: String(otp).trim()
+      }));
+    } catch (err) {
+      throw new Error(formatAuthError(err, 'Invalid or expired verification code.'));
+    }
 
     if (error) {
-      throw new Error(error.message || 'Invalid or expired verification code.');
+      throw new Error(formatAuthError(error, 'Invalid or expired verification code.'));
     }
 
     let hydrated = null;
@@ -418,11 +487,15 @@ export function AuthProvider({ children }) {
   // 6. Resend Verification Code
   const resendVerification = useCallback(async (email) => {
     const cleanEmail = String(email).trim().toLowerCase();
-    const { error } = await insforge.auth.resendVerificationEmail({
-      email: cleanEmail
-    });
-    if (error) {
-      throw new Error(error.message || 'Failed to resend verification email.');
+    try {
+      const { error } = await insforge.auth.resendVerificationEmail({
+        email: cleanEmail
+      });
+      if (error) {
+        throw new Error(formatAuthError(error, 'Failed to resend verification email.'));
+      }
+    } catch (err) {
+      throw new Error(formatAuthError(err, 'Failed to resend verification email.'));
     }
     return {
       success: true,
@@ -433,11 +506,15 @@ export function AuthProvider({ children }) {
   // 7. Forgot Password (sends 6-digit reset code)
   const forgotPassword = useCallback(async (email) => {
     const cleanEmail = String(email).trim().toLowerCase();
-    const { error } = await insforge.auth.sendResetPasswordEmail({
-      email: cleanEmail
-    });
-    if (error) {
-      throw new Error(error.message || 'Could not send reset code.');
+    try {
+      const { error } = await insforge.auth.sendResetPasswordEmail({
+        email: cleanEmail
+      });
+      if (error) {
+        throw new Error(formatAuthError(error, 'Could not send reset code.'));
+      }
+    } catch (err) {
+      throw new Error(formatAuthError(err, 'Could not send reset code.'));
     }
     return {
       success: true,
@@ -449,22 +526,26 @@ export function AuthProvider({ children }) {
   // 8. Reset Password (exchange 6-digit code -> reset password)
   const resetPassword = useCallback(async ({ email, code, new_password }) => {
     const cleanEmail = String(email).trim().toLowerCase();
-    const { data: exchangeData, error: exchangeError } = await insforge.auth.exchangeResetPasswordToken({
-      email: cleanEmail,
-      code: String(code).trim()
-    });
+    try {
+      const { data: exchangeData, error: exchangeError } = await insforge.auth.exchangeResetPasswordToken({
+        email: cleanEmail,
+        code: String(code).trim()
+      });
 
-    if (exchangeError || !exchangeData?.token) {
-      throw new Error(exchangeError?.message || 'Invalid or expired reset code.');
-    }
+      if (exchangeError || !exchangeData?.token) {
+        throw new Error(formatAuthError(exchangeError, 'Invalid or expired reset code.'));
+      }
 
-    const { error: resetError } = await insforge.auth.resetPassword({
-      newPassword: new_password,
-      otp: exchangeData.token
-    });
+      const { error: resetError } = await insforge.auth.resetPassword({
+        newPassword: new_password,
+        otp: exchangeData.token
+      });
 
-    if (resetError) {
-      throw new Error(resetError.message || 'Could not update password.');
+      if (resetError) {
+        throw new Error(formatAuthError(resetError, 'Could not update password.'));
+      }
+    } catch (err) {
+      throw new Error(formatAuthError(err, 'Could not update password.'));
     }
 
     return {
@@ -490,9 +571,13 @@ export function AuthProvider({ children }) {
     await hydrateAuth();
   }, [hydrateAuth]);
 
+  const clearAuthError = useCallback(() => setAuthError(''), []);
+
   const value = {
     user,
     loading,
+    authError,
+    clearAuthError,
     isAuthenticated: Boolean(user),
     isFreelancer: user?.role === 'freelancer',
     isClient: user?.role === 'client',

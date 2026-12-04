@@ -47,7 +47,7 @@ export default function FreelancerSettings() {
           <div className="flex items-center justify-between text-xs">
             <div>
               <p className="font-semibold text-slate-800 dark:text-slate-200">Dark Mode</p>
-              <p className="text-slate-500">Toggle high-contrast dark theme for low light environments</p>
+              <p className="text-slate-500 dark:text-slate-400">Toggle high-contrast dark theme for low light environments</p>
             </div>
             <button
               type="button"

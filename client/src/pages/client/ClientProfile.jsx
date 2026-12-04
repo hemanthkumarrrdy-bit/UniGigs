@@ -123,6 +123,7 @@ export default function ClientProfile() {
             className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white"
           >
             <option value="1-5 employees">1-5 employees (Solo Founder / Micro)</option>
+            <option value="1-10 employees">1-10 employees (Early Team)</option>
             <option value="5-20 employees">5-20 employees (Startup)</option>
             <option value="20-50 employees">20-50 employees (Growth)</option>
             <option value="50+ employees">50+ employees (Enterprise)</option>

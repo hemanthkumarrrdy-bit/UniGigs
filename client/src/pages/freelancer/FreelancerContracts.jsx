@@ -50,7 +50,7 @@ export default function FreelancerContracts() {
           <h3 className="text-base font-bold text-slate-900 dark:text-white">
             No active contracts found
           </h3>
-          <p className="text-xs text-slate-500 max-w-sm mx-auto">
+          <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
             Once a client accepts your application, your contract and milestones will appear here.
           </p>
         </div>
@@ -98,7 +98,7 @@ export default function FreelancerContracts() {
                     <p className="font-bold text-slate-900 dark:text-white">
                       {c.client?.company_name || c.client?.full_name}
                     </p>
-                    <p className="text-slate-500 text-[11px]">{c.client?.email}</p>
+                    <p className="text-slate-500 dark:text-slate-400 text-[11px]">{c.client?.email}</p>
                   </div>
                 </div>
 

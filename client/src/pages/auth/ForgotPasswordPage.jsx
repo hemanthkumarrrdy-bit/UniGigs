@@ -90,7 +90,7 @@ export default function ForgotPasswordPage() {
               Email address
             </label>
             <div className="relative">
-              <Mail className="w-4 h-4 text-[#756A6D] absolute left-3.5 top-3" />
+              <Mail className="w-4 h-4 text-[#756A6D] dark:text-[#D5B1A0] absolute left-3.5 top-3" />
               <input
                 id="forgot-email"
                 type="email"

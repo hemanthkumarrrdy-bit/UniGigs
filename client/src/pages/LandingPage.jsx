@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../services/api';
-import Category3DCard from '../components/Category3DCard';
+import { DEFAULT_CATEGORIES } from '../constants/categories';
+import Categories3DShowcase from '../components/Categories3DShowcase';
 import ThreeTiltCard from '../components/ThreeTiltCard';
 import {
   Search,
@@ -35,7 +36,7 @@ export default function LandingPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
   const [featuredProjects, setFeaturedProjects] = useState([]);
-  const [categories, setCategories] = useState([]);
+  const [categories, setCategories] = useState(DEFAULT_CATEGORIES);
   const [loading, setLoading] = useState(true);
 
   // FAQ Accordion state
@@ -44,10 +45,11 @@ export default function LandingPage() {
   useEffect(() => {
     Promise.all([
       api.get('/projects/featured').catch(() => ({ data: { projects: [] } })),
-      api.get('/categories').catch(() => ({ data: { categories: [] } }))
+      api.get('/categories').catch(() => ({ data: { categories: DEFAULT_CATEGORIES } }))
     ]).then(([projRes, catRes]) => {
       setFeaturedProjects(projRes.data.projects || []);
-      setCategories(catRes.data.categories || []);
+      const fetchedCats = catRes.data.categories;
+      setCategories(Array.isArray(fetchedCats) && fetchedCats.length > 0 ? fetchedCats : DEFAULT_CATEGORIES);
       setLoading(false);
     });
   }, []);
@@ -139,13 +141,13 @@ export default function LandingPage() {
               className="bg-white dark:bg-[#30121B] p-2 sm:p-3 rounded-2xl shadow-xl shadow-black/20 border border-[#E8DAD5] dark:border-[#450014] flex flex-col sm:flex-row items-center gap-2"
             >
               <div className="flex-1 flex items-center gap-2 w-full px-3">
-                <Search className="w-5 h-5 text-[#756A6D] flex-shrink-0" />
+                <Search className="w-5 h-5 text-[#756A6D] dark:text-[#D5B1A0] flex-shrink-0" />
                 <input
                   type="text"
                   placeholder="Search projects by skills, title, or keywords (e.g. React, Figma, Python)..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full bg-transparent border-0 text-sm focus:ring-0 focus:outline-none text-[#292126] dark:text-white placeholder-[#756A6D]"
+                  className="w-full bg-transparent border-0 text-sm focus:ring-0 focus:outline-none text-[#292126] dark:text-white placeholder-[#756A6D] dark:placeholder-[#D5B1A0]/70"
                 />
               </div>
 
@@ -154,11 +156,11 @@ export default function LandingPage() {
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
-                className="w-full sm:w-44 bg-transparent border-0 text-xs sm:text-sm text-[#292126] dark:text-[#D5B1A0] focus:ring-0 cursor-pointer"
+                className="w-full sm:w-44 bg-transparent border-0 text-xs sm:text-sm text-[#292126] dark:text-[#FAF5F2] focus:ring-0 cursor-pointer"
               >
-                <option value="" className="text-[#292126] dark:bg-[#30121B]">All Categories</option>
+                <option value="" className="text-[#292126] bg-white dark:bg-[#30121B] dark:text-white">All Categories</option>
                 {categories.map((c) => (
-                  <option key={c.id} value={c.slug} className="text-[#292126] dark:bg-[#30121B] dark:text-white">
+                  <option key={c.id} value={c.slug} className="text-[#292126] bg-white dark:bg-[#30121B] dark:text-white">
                     {c.name}
                   </option>
                 ))}
@@ -192,7 +194,7 @@ export default function LandingPage() {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E9D3C9]/50 text-[#A4002B] text-xs font-semibold mb-2">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E9D3C9]/60 dark:bg-[#450014] text-[#A4002B] dark:text-[#FAF5F2] border border-[#E8DAD5] dark:border-[#64001D] text-xs font-semibold mb-2">
               <Sparkles className="w-3.5 h-3.5" />
               18 Specialized Student Disciplines
             </div>
@@ -205,25 +207,21 @@ export default function LandingPage() {
           </div>
           <Link
             to="/gigs"
-            className="inline-flex items-center gap-1 text-sm font-bold text-[#A4002B] dark:text-[#D5B1A0] hover:text-[#450014] hover:gap-2 transition-all"
+            className="inline-flex items-center gap-1 text-sm font-bold text-[#A4002B] dark:text-[#D5B1A0] hover:text-[#450014] dark:hover:text-white hover:gap-2 transition-all"
           >
             Explore all categories & gigs
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-          {categories.map((cat) => (
-            <Category3DCard key={cat.id} category={cat} />
-          ))}
-        </div>
+        <Categories3DShowcase categories={categories} />
       </section>
 
       {/* 3. FEATURED PROJECTS */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E9D3C9]/40 text-[#A4002B] text-xs font-semibold mb-2">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E9D3C9]/60 dark:bg-[#450014] text-[#A4002B] dark:text-[#FAF5F2] border border-[#E8DAD5] dark:border-[#64001D] text-xs font-semibold mb-2">
               <Zap className="w-3.5 h-3.5" />
               Verified Escrow Projects
             </div>
@@ -233,7 +231,7 @@ export default function LandingPage() {
           </div>
           <Link
             to="/gigs"
-            className="inline-flex items-center gap-1 text-sm font-semibold text-[#A4002B] dark:text-[#D5B1A0] hover:gap-2 transition-all"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-[#A4002B] dark:text-[#D5B1A0] hover:text-[#450014] dark:hover:text-white hover:gap-2 transition-all"
           >
             Explore all {featuredProjects.length}+ gigs
             <ArrowRight className="w-4 h-4" />
@@ -247,18 +245,18 @@ export default function LandingPage() {
               className="bg-white dark:bg-[#30121B] rounded-2xl border border-[#E8DAD5] dark:border-[#450014] p-6 flex flex-col justify-between hover:shadow-xl hover:shadow-black/5 hover:-translate-y-1 transition-all"
             >
               <div className="space-y-3">
-                <div className="flex items-center justify-between text-xs text-[#756A6D]">
+                <div className="flex items-center justify-between text-xs text-[#756A6D] dark:text-[#D5B1A0]">
                   <span className="px-2.5 py-1 rounded-full bg-[#FAF5F2] dark:bg-[#1D0B11] text-[#64001D] dark:text-[#D5B1A0] font-medium border border-[#E8DAD5] dark:border-[#450014]">
                     {project.category?.name || 'Development'}
                   </span>
-                  <span className="flex items-center gap-1 text-[#258451] font-semibold">
+                  <span className="flex items-center gap-1 text-[#258451] dark:text-[#4ADE80] font-semibold">
                     <ShieldCheck className="w-3.5 h-3.5" />
                     Verified Budget
                   </span>
                 </div>
 
                 <Link to={`/gigs/${project.id}`} className="block group">
-                  <h3 className="font-bold text-[#A4002B] text-lg group-hover:underline transition-colors line-clamp-2">
+                  <h3 className="font-bold text-[#A4002B] dark:text-white text-lg group-hover:underline transition-colors line-clamp-2">
                     {project.title}
                   </h3>
                 </Link>
@@ -283,8 +281,8 @@ export default function LandingPage() {
               {/* Bottom Card Meta */}
               <div className="pt-5 mt-5 border-t border-[#E8DAD5] dark:border-[#450014] flex items-center justify-between">
                 <div>
-                  <span className="text-[11px] text-[#756A6D] uppercase tracking-wider block">Budget</span>
-                  <span className="text-lg font-extrabold text-[#A4002B]">
+                  <span className="text-[11px] text-[#756A6D] dark:text-[#D5B1A0] uppercase tracking-wider block">Budget</span>
+                  <span className="text-lg font-extrabold text-[#A4002B] dark:text-white">
                     ${project.budget}
                   </span>
                 </div>
@@ -382,7 +380,7 @@ export default function LandingPage() {
           {/* For Businesses */}
           <div className="p-8 rounded-3xl bg-white dark:bg-[#30121B] border border-[#E8DAD5] dark:border-[#450014] text-[#292126] dark:text-white shadow-xl relative overflow-hidden">
             <div className="relative z-10 space-y-5">
-              <span className="px-3 py-1 rounded-full bg-[#FAF5F2] dark:bg-[#1D0B11] text-[#A4002B] text-xs font-semibold tracking-wide uppercase border border-[#E8DAD5] dark:border-[#450014]">
+              <span className="px-3 py-1 rounded-full bg-[#FAF5F2] dark:bg-[#1D0B11] text-[#A4002B] dark:text-[#FAF5F2] text-xs font-semibold tracking-wide uppercase border border-[#E8DAD5] dark:border-[#450014]">
                 For Businesses & Startups
               </span>
               <h3 className="text-2xl sm:text-3xl font-bold tracking-tight">
@@ -390,15 +388,15 @@ export default function LandingPage() {
               </h3>
               <ul className="space-y-3 text-sm text-[#756A6D] dark:text-[#D5B1A0]">
                 <li className="flex items-start gap-2.5">
-                  <CheckCircle2 className="w-5 h-5 text-[#258451] flex-shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-5 h-5 text-[#258451] dark:text-[#4ADE80] flex-shrink-0 mt-0.5" />
                   <span>Tap into hungry, highly-motivated students from top engineering & design schools.</span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <CheckCircle2 className="w-5 h-5 text-[#258451] flex-shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-5 h-5 text-[#258451] dark:text-[#4ADE80] flex-shrink-0 mt-0.5" />
                   <span>Escrow-protected payments: only release funds when you approve milestone work.</span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <CheckCircle2 className="w-5 h-5 text-[#258451] flex-shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-5 h-5 text-[#258451] dark:text-[#4ADE80] flex-shrink-0 mt-0.5" />
                   <span>Fast turnaround times with dedicated direct chat and file sharing.</span>
                 </li>
               </ul>
@@ -418,7 +416,7 @@ export default function LandingPage() {
       {/* 7. FREQUENTLY ASKED QUESTIONS */}
       <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-10">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E9D3C9]/40 text-[#A4002B] text-xs font-semibold mb-2">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E9D3C9]/60 dark:bg-[#450014] text-[#A4002B] dark:text-[#FAF5F2] border border-[#E8DAD5] dark:border-[#64001D] text-xs font-semibold mb-2">
             Help & Guidance
           </div>
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#292126] dark:text-white">
@@ -441,8 +439,8 @@ export default function LandingPage() {
               >
                 <span>{faq.q}</span>
                 <ChevronDown
-                  className={`w-5 h-5 text-[#756A6D] transition-transform duration-200 flex-shrink-0 ${
-                    openFaq === idx ? 'rotate-180 text-[#A4002B]' : ''
+                  className={`w-5 h-5 text-[#756A6D] dark:text-[#D5B1A0] transition-transform duration-200 flex-shrink-0 ${
+                    openFaq === idx ? 'rotate-180 text-[#A4002B] dark:text-white' : ''
                   }`}
                 />
               </button>

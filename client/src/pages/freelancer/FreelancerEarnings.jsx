@@ -96,7 +96,7 @@ export default function FreelancerEarnings() {
           <p className="text-3xl font-black text-primary-600 dark:text-primary-400">
             ${stats.inEscrow}
           </p>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">
             Committed by clients on active contracts
           </p>
         </div>
@@ -106,7 +106,7 @@ export default function FreelancerEarnings() {
           <p className="text-3xl font-black text-slate-900 dark:text-white">
             {payments.length}
           </p>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">
             Full Razorpay test mode verification
           </p>
         </div>
@@ -145,7 +145,7 @@ export default function FreelancerEarnings() {
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 dark:bg-slate-900/50 text-slate-500 uppercase tracking-wider font-semibold border-b border-slate-200 dark:border-slate-700">
+            <thead className="bg-slate-50 dark:bg-slate-900/50 text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold border-b border-slate-200 dark:border-slate-700">
               <tr>
                 <th className="px-6 py-3.5">Project / Contract</th>
                 <th className="px-6 py-3.5">Client</th>

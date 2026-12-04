@@ -84,11 +84,12 @@ export function SocketProvider({ children }) {
           const { conversationId, senderId, text, recipientId } = payload;
           if (!conversationId || !senderId || !text) return;
 
-          await insforge.database.from('messages').insert([{
+          const { error: msgErr } = await insforge.database.from('messages').insert([{
             conversation_id: conversationId,
             sender_id: senderId,
             message: text
           }]);
+          if (msgErr) throw new Error(msgErr.message || 'Failed to send message');
 
           if (recipientId) {
             await insforge.database.from('notifications').insert([{

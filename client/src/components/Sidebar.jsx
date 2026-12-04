@@ -94,7 +94,7 @@ export default function Sidebar({ isOpen, onClose }) {
             <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#A4002B] to-[#64001D] flex items-center justify-center shadow-md shadow-[#A4002B]/20">
               <Briefcase className="w-5 h-5 text-white" />
             </div>
-            <span className="text-xl font-bold bg-gradient-to-r from-[#A4002B] to-[#64001D] bg-clip-text text-transparent">
+            <span className="text-xl font-bold bg-gradient-to-r from-[#A4002B] to-[#64001D] dark:from-[#FAF5F2] dark:to-[#D5B1A0] bg-clip-text text-transparent">
               UniGigs
             </span>
           </NavLink>
@@ -148,7 +148,7 @@ export default function Sidebar({ isOpen, onClose }) {
         <div className="p-3 border-t border-[#E8DAD5] dark:border-[#450014]">
           <button
             onClick={handleLogout}
-            className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-[#C62828] hover:bg-[#FAF5F2] dark:hover:bg-[#1D0B11] rounded-xl transition-colors"
+            className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-[#C62828] dark:text-rose-400 hover:bg-[#FAF5F2] dark:hover:bg-[#1D0B11] rounded-xl transition-colors"
           >
             <LogOut className="w-4 h-4" />
             <span>Sign Out</span>

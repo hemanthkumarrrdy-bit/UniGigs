@@ -75,7 +75,7 @@ export default function FreelancerMessages() {
 
     const handleNewMessage = (newMsg) => {
       if (newMsg.conversation_id === activeConv?.id) {
-        setMessages((prev) => [...prev, newMsg]);
+        setMessages((prev) => (prev.some((m) => m.id === newMsg.id) ? prev : [...prev, newMsg]));
       }
       // Update snippet in conversation list
       setConversations((prev) =>
@@ -109,7 +109,7 @@ export default function FreelancerMessages() {
     try {
       // Send via socket first for instant delivery
       if (socket) {
-        socket.emit('send_message', {
+        await socket.emit('send_message', {
           conversationId: activeConv.id,
           senderId: user.id,
           text: textToSend,
@@ -146,7 +146,7 @@ export default function FreelancerMessages() {
         {/* Left Column: Conversations List */}
         <div className="border-r border-slate-200 dark:border-slate-700/60 flex flex-col h-full">
           <div className="p-4 border-b border-slate-100 dark:border-slate-700/60">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Conversations ({conversations.length})
             </span>
           </div>

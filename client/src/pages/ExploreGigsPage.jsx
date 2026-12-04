@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import api from '../services/api';
+import { DEFAULT_CATEGORIES } from '../constants/categories';
 import {
   Search,
   DollarSign,
@@ -46,7 +47,7 @@ export default function ExploreGigsPage() {
 
   // Data states
   const [projects, setProjects] = useState([]);
-  const [categories, setCategories] = useState([]);
+  const [categories, setCategories] = useState(DEFAULT_CATEGORIES);
   const [skillsList, setSkillsList] = useState([]);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
@@ -69,10 +70,11 @@ export default function ExploreGigsPage() {
   // Load categories and skills on mount
   useEffect(() => {
     Promise.all([
-      api.get('/categories').catch(() => ({ data: { categories: [] } })),
+      api.get('/categories').catch(() => ({ data: { categories: DEFAULT_CATEGORIES } })),
       api.get('/skills').catch(() => ({ data: { skills: [] } }))
     ]).then(([catRes, skillRes]) => {
-      setCategories(catRes.data.categories || []);
+      const fetchedCats = catRes.data.categories;
+      setCategories(Array.isArray(fetchedCats) && fetchedCats.length > 0 ? fetchedCats : DEFAULT_CATEGORIES);
       setSkillsList(skillRes.data.skills || []);
     });
   }, []);
@@ -165,7 +167,7 @@ export default function ExploreGigsPage() {
         <button
           onClick={() => handleSelectCategory('all')}
           className={`hover:text-[#A4002B] dark:hover:text-white transition-colors ${
-            !activeCategoryObj ? 'font-bold text-[#A4002B]' : ''
+            !activeCategoryObj ? 'font-bold text-[#A4002B] dark:text-white' : ''
           }`}
         >
           Explore Gigs
@@ -206,7 +208,7 @@ export default function ExploreGigsPage() {
             onClick={() => setMobileFilterOpen(!mobileFilterOpen)}
             className="lg:hidden flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white dark:bg-[#30121B] border border-[#E8DAD5] dark:border-[#450014] text-xs font-semibold text-[#292126] dark:text-[#FAF5F2]"
           >
-            <SlidersHorizontal className="w-4 h-4 text-[#A4002B]" />
+            <SlidersHorizontal className="w-4 h-4 text-[#A4002B] dark:text-[#D5B1A0]" />
             Filter Gigs
           </button>
 
@@ -260,7 +262,7 @@ export default function ExploreGigsPage() {
               <span>{cat.name}</span>
               {cat.project_count !== undefined && (
                 <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${
-                  isActive ? 'bg-white/20 text-white' : 'bg-[#FAF5F2] dark:bg-[#1D0B11] text-[#A4002B]'
+                  isActive ? 'bg-white/20 text-white' : 'bg-[#FAF5F2] dark:bg-[#1D0B11] text-[#A4002B] dark:text-[#D5B1A0]'
                 }`}>
                   {cat.project_count}
                 </span>
@@ -285,7 +287,7 @@ export default function ExploreGigsPage() {
           </div>
           <button
             onClick={clearFilters}
-            className="text-xs text-[#756A6D] hover:text-[#A4002B] underline"
+            className="text-xs text-[#756A6D] dark:text-[#D5B1A0] hover:text-[#A4002B] dark:hover:text-white underline"
           >
             Clear all filters
           </button>
@@ -304,7 +306,7 @@ export default function ExploreGigsPage() {
           {mobileFilterOpen && (
             <div className="flex items-center justify-between pb-4 border-b border-[#E8DAD5] dark:border-[#450014] mb-6 lg:hidden">
               <span className="font-bold text-lg text-[#292126] dark:text-white">Filter Gigs</span>
-              <button onClick={() => setMobileFilterOpen(false)} className="p-1 text-[#756A6D]">
+              <button onClick={() => setMobileFilterOpen(false)} className="p-1 text-[#756A6D] dark:text-[#D5B1A0]">
                 <X className="w-6 h-6" />
               </button>
             </div>
@@ -318,7 +320,7 @@ export default function ExploreGigsPage() {
                 Keyword Search
               </label>
               <div className="relative">
-                <Search className="w-4 h-4 text-[#756A6D] absolute left-3 top-3" />
+                <Search className="w-4 h-4 text-[#756A6D] dark:text-[#D5B1A0] absolute left-3 top-3" />
                 <input
                   type="text"
                   placeholder="e.g. React, Figma, Python..."
@@ -411,7 +413,7 @@ export default function ExploreGigsPage() {
             {/* Reset Filters Button */}
             <button
               onClick={clearFilters}
-              className="w-full py-2.5 rounded-xl border border-[#A4002B] text-xs font-bold text-[#A4002B] hover:bg-[#A4002B] hover:text-white transition-all flex items-center justify-center gap-1.5"
+              className="w-full py-2.5 rounded-xl border border-[#A4002B] dark:border-[#D5B1A0] text-xs font-bold text-[#A4002B] dark:text-[#FAF5F2] hover:bg-[#A4002B] hover:text-white dark:hover:bg-[#A4002B] dark:hover:border-[#A4002B] transition-all flex items-center justify-center gap-1.5"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Reset All Filters
@@ -424,9 +426,9 @@ export default function ExploreGigsPage() {
           
           {/* Error Banner */}
           {error && (
-            <div className="p-4 rounded-2xl bg-[#C62828]/15 border border-[#C62828]/30 text-rose-300 text-xs flex items-center justify-between gap-4">
+            <div className="p-4 rounded-2xl bg-[#C62828]/15 border border-[#C62828]/30 text-[#C62828] dark:text-rose-300 text-xs flex items-center justify-between gap-4">
               <div className="flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-[#C62828]" />
+                <AlertTriangle className="w-4 h-4 text-[#C62828] dark:text-rose-400" />
                 <span>{error}</span>
               </div>
               <button
@@ -455,7 +457,7 @@ export default function ExploreGigsPage() {
           ) : projects.length === 0 ? (
             /* Proper Empty State */
             <div className="bg-white dark:bg-[#30121B] rounded-2xl border border-[#E8DAD5] dark:border-[#450014] p-12 text-center space-y-4 shadow-sm">
-              <div className="w-16 h-16 mx-auto rounded-2xl bg-[#FAF5F2] dark:bg-[#1D0B11] text-[#A4002B] flex items-center justify-center border border-[#E8DAD5] dark:border-[#450014]">
+              <div className="w-16 h-16 mx-auto rounded-2xl bg-[#FAF5F2] dark:bg-[#1D0B11] text-[#A4002B] dark:text-[#D5B1A0] flex items-center justify-center border border-[#E8DAD5] dark:border-[#450014]">
                 <Briefcase className="w-8 h-8" />
               </div>
               <div className="space-y-1">
@@ -555,7 +557,7 @@ export default function ExploreGigsPage() {
                     </div>
 
                     <div className="text-xs text-[#756A6D] dark:text-[#D5B1A0] border-l border-[#E8DAD5] dark:border-[#450014] pl-4">
-                      <span className="block text-[10px] uppercase font-bold text-[#756A6D]">Client</span>
+                      <span className="block text-[10px] uppercase font-bold text-[#756A6D] dark:text-[#D5B1A0]">Client</span>
                       <span className="font-semibold text-[#292126] dark:text-white">
                         {project.client?.company_name || project.client?.full_name || 'Verified Business'}
                       </span>
